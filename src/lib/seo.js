@@ -43,7 +43,7 @@ export function businessJsonLd() {
     name: SITE_NAME,
     alternateName: [SITE_NAME_LATIN, 'Печатница Асторија', 'Pecatnica Astorija', 'Astorija Sveti Nikole'],
     description:
-      'Печатница во Свети Николе од 1999: визитки, флаери, обрасци, работни книги, маички и брендирани производи. Pecatnica Astorija — vizitki, flaeri, obrasci, rabotni knigi.',
+      'Печатница во Свети Николе од 2001: визитки, флаери, обрасци, работни книги, маички и брендирани производи. Pecatnica Astorija — vizitki, flaeri, obrasci, rabotni knigi.',
     url: siteOrigin,
     logo: absoluteUrl('/brand/astorija-logo.svg'),
     image: absoluteUrl('/brand/astorija-logo.svg'),

@@ -14,7 +14,7 @@ function Emblem({ circle = COLORS.red, star = COLORS.white }) {
 
 /**
  * Astorija logo (pure SVG, no fonts needed).
- *   variant="full"  emblem + "ПЕЧАТНИЦА · ОД 1999" + stencil "АСТОРИЈА" ®
+ *   variant="full"  emblem + "ПЕЧАТНИЦА · ОД 2001" + stencil "АСТОРИЈА" ®
  *   variant="mark"  just the star emblem
  *   tone="dark"     red name, dark tagline — for light backgrounds
  *   tone="light"    white name and tagline — for dark backgrounds

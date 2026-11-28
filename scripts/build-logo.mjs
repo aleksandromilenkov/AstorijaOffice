@@ -15,7 +15,7 @@ function lockup({ circle, star, word, tag, background }) {
   const w = LOCKUP_WIDTH + pad * 2
   const h = LOCKUP.height + pad * 2
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Асторија">
-  <title>Асторија — печатница од 1999</title>
+  <title>Асторија — печатница од 2001</title>
   <defs>
     <mask id="stencil" maskUnits="userSpaceOnUse" x="-20" y="-30" width="360" height="100">
       <rect x="-20" y="-30" width="360" height="100" fill="#fff"/>

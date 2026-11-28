@@ -14,7 +14,7 @@ const inter = Inter({
 })
 
 const DEFAULT_DESCRIPTION =
-  'Асторија — печатница во Свети Николе од 1999. Визитки, флаери, обрасци, фактури, работни книги, маички и брендирани производи со бесплатна достава и плаќање при достава низ цела Македонија. Pecatnica Astorija — vizitki, flaeri, obrasci, fakturi.'
+  'Асторија — печатница во Свети Николе од 2001. Визитки, флаери, обрасци, фактури, работни книги, маички и брендирани производи со бесплатна достава и плаќање при достава низ цела Македонија. Pecatnica Astorija — vizitki, flaeri, obrasci, fakturi.'
 
 // metadataBase comes from NEXT_PUBLIC_SITE_ORIGIN (the real domain) — see src/lib/seo.js.
 // No canonical here on purpose: each page sets its own, otherwise every page

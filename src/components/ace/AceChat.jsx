@@ -386,6 +386,9 @@ function QuickReplies({ heading, onPick }) {
               '&:hover, &:focus-visible': { bgcolor: 'primary.main', color: '#fff', borderColor: 'primary.main' },
             }}
           >
+            <span aria-hidden style={{ marginRight: 6 }}>
+              {topic.emoji}
+            </span>
             {topic.label}
           </Box>
         ))}

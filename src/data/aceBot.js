@@ -25,13 +25,14 @@ export const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encod
 )}`
 
 export const ACE_GREETING = [
-  `Здраво! Јас сум ${ACE_NAME}, автоматскиот помошник на Асторија.`,
+  `Здраво! 👋 Јас сум ${ACE_NAME}, автоматскиот помошник на Асторија.`,
   'Изберете прашање или напишете што ве интересира.',
 ]
 
 export const ACE_TOPICS = [
   {
     id: 'products',
+    emoji: '🛍️',
     label: 'Производи и цени',
     keywords: ['производ', 'каталог', 'асортиман', 'промоц', 'попуст', 'акциј'],
     // A quarter point each: "колку чини доставата?" is about delivery, not prices.
@@ -52,6 +53,7 @@ export const ACE_TOPICS = [
   },
   {
     id: 'track',
+    emoji: '📦',
     label: 'Следи нарачка',
     keywords: ['след', 'статус', 'каде е', 'пратка', 'пратката', 'број на нарач', 'стигнал', 'стигна'],
     answer: {
@@ -61,6 +63,7 @@ export const ACE_TOPICS = [
   },
   {
     id: 'order',
+    emoji: '📝',
     label: 'Како да нарачам?',
     keywords: ['нарачам', 'нарача', 'нарачув', 'купам', 'купув', 'кошнич', 'како да'],
     answer: {
@@ -79,6 +82,7 @@ export const ACE_TOPICS = [
   },
   {
     id: 'delivery',
+    emoji: '🚚',
     label: 'Достава',
     keywords: ['достав', 'курир', 'испорак', 'рок', 'колку дена', 'кога ќе', 'поштар', 'стигне'],
     answer: {
@@ -91,6 +95,7 @@ export const ACE_TOPICS = [
   },
   {
     id: 'payment',
+    emoji: '💵',
     label: 'Плаќање',
     keywords: ['плаќ', 'плат', 'плаќа', 'готов', 'картич', 'наложен', 'фактур', 'ддв', 'фирм', 'компаниј'],
     answer: {
@@ -104,6 +109,7 @@ export const ACE_TOPICS = [
   },
   {
     id: 'custom',
+    emoji: '🎨',
     label: 'Печатење по ваш дизајн',
     keywords: ['дизајн', 'лого', 'свој', 'мој', 'по нарачк', 'по мерка', 'брендир', 'понуд', 'тираж', 'персонал', 'натпис'],
     answer: {
@@ -116,6 +122,7 @@ export const ACE_TOPICS = [
   },
   {
     id: 'cancel',
+    emoji: '↩️',
     label: 'Откажување и рекламации',
     keywords: ['откаж', 'врат', 'поврат', 'реклам', 'грешк', 'замен', 'оштет'],
     answer: {
@@ -129,6 +136,7 @@ export const ACE_TOPICS = [
   },
   {
     id: 'hours',
+    emoji: '🕘',
     label: 'Работно време и адреса',
     keywords: ['работно', 'време', 'отворен', 'затворен', 'адрес', 'локац', 'каде сте', 'мапа', 'недела', 'сабота'],
     answer: {
@@ -141,6 +149,7 @@ export const ACE_TOPICS = [
   },
   {
     id: 'human',
+    emoji: '🙋',
     label: 'Разговарај со човек',
     keywords: ['човек', 'оператор', 'телефон', 'јави', 'вибер', 'viber', 'мејл', 'email', 'е-пошта', 'контакт', 'разговар', 'број'],
     answer: {

@@ -184,6 +184,27 @@ a {
 @keyframes a-ace-msg {
   from { opacity: 0; transform: translateY(6px); }
 }
+/* Аце's icon: the two sparkles twinkle in turn; the label's 👋 waves twice */
+.ace-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: a-ace-spark 2.4s ease-in-out infinite;
+}
+.ace-spark--late { animation-delay: 1.2s; }
+.ace-wave {
+  display: inline-block;
+  transform-origin: 70% 75%;
+  animation: a-ace-wave 1.6s ease-in-out 1.8s 2 backwards;
+}
+@keyframes a-ace-spark {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.55); }
+}
+@keyframes a-ace-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(16deg); }
+  20%, 40% { transform: rotate(-10deg); }
+}
 @keyframes a-ace-dot {
   0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
   30% { transform: translateY(-4px); opacity: 1; }

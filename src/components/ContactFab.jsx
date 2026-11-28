@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation'
 import Box from '@mui/material/Box'
 import Fab from '@mui/material/Fab'
 import useMediaQuery from '@mui/material/useMediaQuery'
-import ChatRoundedIcon from '@mui/icons-material/ChatRounded'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import AceChat from '@/components/ace/AceChat'
+import AceIcon from '@/components/ace/AceIcon'
 import { ACE_NAME } from '@/data/aceBot'
 
 const HIDDEN_ON = ['/admin', '/kosnicka']
@@ -53,7 +53,9 @@ export default function ContactFab() {
             onClick={toggle}
             className="ace-label"
             sx={{
-              display: { xs: 'none', md: 'block' },
+              display: { xs: 'none', md: 'flex' },
+              alignItems: 'center',
+              gap: 1,
               font: 'inherit',
               fontSize: '0.9rem',
               fontWeight: 700,
@@ -62,13 +64,30 @@ export default function ContactFab() {
               bgcolor: 'background.paper',
               border: 0,
               borderRadius: 999,
-              px: 2,
-              py: 1,
+              pl: 0.75,
+              pr: 2,
+              py: 0.75,
               boxShadow: '0 8px 24px -10px rgba(20,22,26,0.35), 0 0 0 1px rgba(20,22,26,0.06)',
               '&:hover': { color: 'primary.main' },
             }}
           >
+            <Box
+              component="span"
+              sx={{
+                width: 30,
+                height: 30,
+                borderRadius: '50%',
+                display: 'grid',
+                placeItems: 'center',
+                backgroundImage: 'linear-gradient(135deg, #d71f2b, #b3121d)',
+              }}
+            >
+              <AceIcon size={18} />
+            </Box>
             Прашај го {ACE_NAME}
+            <span className="ace-wave" aria-hidden>
+              👋
+            </span>
           </Box>
         ) : null}
 
@@ -97,7 +116,7 @@ export default function ContactFab() {
             boxShadow: '0 10px 28px -8px rgba(215,31,43,0.7)',
           }}
         >
-          {open ? <CloseRoundedIcon /> : <ChatRoundedIcon />}
+          {open ? <CloseRoundedIcon /> : <AceIcon size={28} />}
         </Fab>
       </Box>
     </>

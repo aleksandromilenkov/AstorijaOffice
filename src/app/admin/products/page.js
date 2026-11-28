@@ -1,7 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
-import Link from 'next/link'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
@@ -17,13 +16,13 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Checkbox from '@mui/material/Checkbox'
 import IconButton from '@mui/material/IconButton'
 import DeleteIcon from '@mui/icons-material/Delete'
-import EditIcon from '@mui/icons-material/Edit'
 import AddIcon from '@mui/icons-material/Add'
 import { sortedVariants } from '@/lib/pricing'
 import { createClient } from '@/lib/supabase/client'
 import { uploadImageToCloudinary } from '@/lib/cloudinary'
 import AdminNav from '@/components/admin/AdminNav'
 import SuccessToast from '@/components/admin/SuccessToast'
+import AdminProductList from '@/components/admin/AdminProductList'
 import ProductPhotosEditor, { photosFromUrls } from '@/components/admin/ProductPhotosEditor'
 import { latinSlug } from '@/lib/transliterate'
 
@@ -74,8 +73,6 @@ export default function AdminProductsPage() {
   const [variants, setVariants] = useState([])
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
-  const [search, setSearch] = useState('')
-  const [filterCategoryId, setFilterCategoryId] = useState('')
   const [editingId, setEditingId] = useState(null)
   // Ref to the form container so we can scroll to it when editing a product
   const formRef = useRef(null)
@@ -121,32 +118,6 @@ export default function AdminProductsPage() {
     setProducts(data ?? [])
   }
 
-  const filteredProducts = products.filter((product) => {
-    const normalizedTerm = search.trim().toLowerCase()
-    if (!normalizedTerm && !filterCategoryId) {
-      return true
-    }
-
-    const matchesCategory = filterCategoryId
-      ? product.category_id === filterCategoryId
-      : true
-
-    if (!normalizedTerm) {
-      return matchesCategory
-    }
-
-    const candidate = [
-      product.title,
-      product.slug,
-      product.description,
-      categories.find((category) => category.id === product.category_id)?.name,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase()
-
-    return matchesCategory && candidate.includes(normalizedTerm)
-  })
 
   // Update title without overwriting the slug. Users can now edit the slug
   // field manually; we keep the helper available for manual entry via the
@@ -394,6 +365,16 @@ export default function AdminProductsPage() {
     loadProducts()
   }
 
+  // Stable handlers for the memoized product list: it must not redraw on
+  // every keystroke in the form. The ref always points at the latest
+  // handleEdit / handleDelete (they read current form state).
+  const listActions = useRef(null)
+  useEffect(() => {
+    listActions.current = { edit: handleEdit, remove: handleDelete }
+  })
+  const onEditProduct = useCallback((product) => listActions.current?.edit(product), [])
+  const onDeleteProduct = useCallback((product) => listActions.current?.remove(product), [])
+
   return (
     <Box sx={{ maxWidth: 980, mx: 'auto', px: 3, py: 4 }}>
       <AdminNav active="/admin/products" />
@@ -613,90 +594,12 @@ export default function AdminProductsPage() {
         </Box>
       </Paper>
 
-      <Paper sx={{ p: 4 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 3 }}>
-          <Typography variant="h6">Постоечки продукти</Typography>
-          <Button component={Link} href="/admin/categories" variant="outlined">
-            Нова категорија
-          </Button>
-        </Box>
-
-        <Box sx={{ display: 'grid', gap: 2, mb: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 260px' } }}>
-          <TextField
-            label="Пребаруване на продукти"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Име, slug, опис или категорија"
-            fullWidth
-          />
-          <FormControl fullWidth>
-            <InputLabel id="filter-category-label">Филтрирај по категорија</InputLabel>
-            <Select
-              labelId="filter-category-label"
-              label="Филтрирај по категорија"
-              value={filterCategoryId}
-              onChange={(event) => setFilterCategoryId(event.target.value)}
-            >
-              <MenuItem value="">Сите категории</MenuItem>
-              {categories.map((category) => (
-                <MenuItem key={category.id} value={category.id}>
-                  {category.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Box>
-
-        {filteredProducts.length === 0 ? (
-          <Typography>Не се пронајдени продукти за одбраните критериуми.</Typography>
-        ) : (
-          <Stack spacing={1}>
-            {filteredProducts.map((product) => {
-              const category = categories.find((item) => item.id === product.category_id)
-              return (
-                <Paper
-                  key={product.id}
-                  sx={{ p: 2, display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}
-                >
-                  <Box>
-                    <Typography sx={{ fontWeight: 700 }}>{product.title}</Typography>
-                    <Typography color="text.secondary" sx={{ fontSize: 14 }}>
-                      {category?.name || 'Без категорија'}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                    <Box sx={{ textAlign: 'right' }}>
-                      <Typography>
-                        {product.sale_price != null ? (
-                          <>
-                            <Box component="span" sx={{ color: 'sale.main', fontWeight: 800 }}>
-                              {product.sale_price} MKD
-                            </Box>{' '}
-                            <Box component="del" sx={{ color: 'text.disabled' }}>
-                              {product.price}
-                            </Box>
-                          </>
-                        ) : (
-                          <>{product.price} MKD</>
-                        )}
-                      </Typography>
-                      <Typography color="text.secondary" sx={{ fontSize: 12 }}>
-                        {product.in_stock ? 'На залиха' : 'Нема на залиха'}
-                      </Typography>
-                    </Box>
-                    <IconButton onClick={() => handleEdit(product)} aria-label="Уреди" size="small">
-                      <EditIcon fontSize="small" />
-                    </IconButton>
-                    <IconButton onClick={() => handleDelete(product)} aria-label="Избриши" size="small">
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
-                  </Box>
-                </Paper>
-              )
-            })}
-          </Stack>
-        )}
-      </Paper>
+      <AdminProductList
+        products={products}
+        categories={categories}
+        onEdit={onEditProduct}
+        onDelete={onDeleteProduct}
+      />
     </Box>
   )
 }

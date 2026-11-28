@@ -26,8 +26,6 @@ import { ViberIcon } from './ViberIcon'
 const TYPING_MS = 450
 const topicById = Object.fromEntries(ACE_TOPICS.map((t) => [t.id, t]))
 
-let nextId = 0
-const msg = (fields) => ({ id: ++nextId, ...fields })
 
 /**
  * "Прашај го Аце" chat panel: prepared answers behind buttons, plus a text
@@ -38,7 +36,15 @@ const msg = (fields) => ({ id: ++nextId, ...fields })
  * and reopening the panel and moving between pages.
  */
 export default function AceChat({ open, onClose, compact }) {
-  const [messages, setMessages] = useState(() => [msg({ from: 'ace', kind: 'greeting' })])
+  const [messages, setMessages] = useState([{ id: 0, from: 'ace', kind: 'greeting' }])
+  // Message ids, unique within this chat (the scroll anchoring looks them up).
+  // A per-chat counter, not a module one: a module counter restarts when the
+  // code is reloaded and would hand out ids that already exist.
+  const lastId = useRef(0)
+  const add = (fields) => {
+    const message = { id: ++lastId.current, ...fields }
+    setMessages((list) => [...list, message])
+  }
   const [typing, setTyping] = useState(false)
   const [input, setInput] = useState('')
   const [categories, setCategories] = useState(null)
@@ -105,13 +111,13 @@ export default function AceChat({ open, onClose, compact }) {
     timers.current.push(
       setTimeout(() => {
         setTyping(false)
-        setMessages((list) => [...list, msg(message)])
+        add(message)
       }, TYPING_MS),
     )
   }
 
   function askTopic(topic) {
-    setMessages((list) => [...list, msg({ from: 'user', text: topic.label })])
+    add({ from: 'user', text: topic.label })
     reply({ from: 'ace', kind: 'topic', topicId: topic.id })
   }
 
@@ -120,13 +126,13 @@ export default function AceChat({ open, onClose, compact }) {
     const text = input.trim().slice(0, 200)
     if (!text || typing) return
     setInput('')
-    setMessages((list) => [...list, msg({ from: 'user', text })])
+    add({ from: 'user', text })
     const topic = matchTopic(text)
     reply(topic ? { from: 'ace', kind: 'topic', topicId: topic.id } : { from: 'ace', kind: 'fallback', query: text })
   }
 
   function onTracked(result) {
-    setMessages((list) => [...list, msg({ from: 'ace', kind: 'track-result', result })])
+    add({ from: 'ace', kind: 'track-result', result })
   }
 
   // Phones: the panel covers the page, so close it when a link is followed.

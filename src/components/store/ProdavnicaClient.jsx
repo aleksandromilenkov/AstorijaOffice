@@ -297,13 +297,17 @@ export default function ProdavnicaClient({
           />
         </Box>
 
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+        {/* Phones: the button keeps its size, the sort box takes the rest */}
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'stretch', minWidth: 0 }}>
           <Button
             variant="outlined"
             startIcon={<TuneIcon />}
             onClick={() => setFiltersOpen(true)}
             sx={{
               display: { xs: 'inline-flex', md: 'none' },
+              flexShrink: 0,
+              whiteSpace: 'nowrap',
+              px: 2,
               textTransform: 'none',
               fontWeight: 700,
               borderRadius: 2,
@@ -317,7 +321,9 @@ export default function ProdavnicaClient({
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             sx={{
-              minWidth: { xs: '100%', sm: 220 },
+              flex: { xs: 1, md: 'none' },
+              minWidth: 0,
+              width: { md: 220 },
               borderRadius: 2,
               '& .MuiSelect-select': { py: 1.1 },
             }}

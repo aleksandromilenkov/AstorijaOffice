@@ -63,10 +63,26 @@ export default function AceChat({ open, onClose, compact }) {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
-  // Keep the newest message in view.
+  // Scrolling: while Аце is "typing", show the bottom (question + dots).
+  // When an answer arrives, put the question that led to it at the top, so
+  // the answer reads from the top down and the "Друго прашање?" buttons are
+  // further down, not the other way round.
   useEffect(() => {
-    const el = listRef.current
-    if (el) el.scrollTop = el.scrollHeight
+    const list = listRef.current
+    if (!list || !open) return
+    const last = messages[messages.length - 1]
+    if (typing || last.from === 'user') {
+      list.scrollTop = list.scrollHeight
+      return
+    }
+    if (last.kind === 'greeting') {
+      list.scrollTop = 0
+      return
+    }
+    const previous = messages[messages.length - 2]
+    const anchorId = previous?.from === 'user' ? previous.id : last.id
+    const anchor = list.querySelector(`[data-msg-id="${anchorId}"]`)
+    if (anchor) list.scrollTop = anchor.offsetTop - 12
   }, [messages, typing, open])
 
   // Phones: the chat covers the screen, so the page behind must not scroll.
@@ -193,13 +209,14 @@ export default function AceChat({ open, onClose, compact }) {
       <Box
         ref={listRef}
         aria-live="polite"
-        sx={{ flex: 1, overflowY: 'auto', px: 2, py: 2, bgcolor: '#f6f6f7', display: 'flex', flexDirection: 'column', gap: 1.25 }}
+        // position: relative → bubbles' offsetTop is measured from this list
+        sx={{ position: 'relative', flex: 1, overflowY: 'auto', px: 2, py: 2, bgcolor: '#f6f6f7', display: 'flex', flexDirection: 'column', gap: 1.25 }}
       >
         {messages.map((m) =>
           m.from === 'user' ? (
-            <UserBubble key={m.id} text={m.text} />
+            <UserBubble key={m.id} id={m.id} text={m.text} />
           ) : (
-            <AceBubble key={m.id}>
+            <AceBubble key={m.id} id={m.id}>
               <AceMessage message={m} categories={categories} onTracked={onTracked} onNavigate={onNavigate} />
             </AceBubble>
           ),
@@ -257,10 +274,11 @@ export default function AceChat({ open, onClose, compact }) {
 
 /* ---------- bubbles ---------- */
 
-function AceBubble({ children }) {
+function AceBubble({ id, children }) {
   return (
     <Box
       className="ace-msg"
+      data-msg-id={id}
       sx={{
         alignSelf: 'flex-start',
         maxWidth: '88%',
@@ -280,10 +298,11 @@ function AceBubble({ children }) {
   )
 }
 
-function UserBubble({ text }) {
+function UserBubble({ id, text }) {
   return (
     <Box
       className="ace-msg"
+      data-msg-id={id}
       sx={{
         alignSelf: 'flex-end',
         maxWidth: '80%',

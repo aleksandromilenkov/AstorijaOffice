@@ -22,3 +22,7 @@ export const sortOptions = [
   { key: 'price-asc', label: 'Цена: Ниска → Висока' },
   { key: 'price-desc',label: 'Цена: Висока → Ниска' },
 ]
+
+// Store grid: products shown per batch ("Прикажи повеќе" / auto-load on
+// scroll). 24 divides evenly into 1, 2 and 3 columns.
+export const STORE_PAGE_SIZE = 24

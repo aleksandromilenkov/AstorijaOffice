@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
@@ -16,7 +17,8 @@ import Divider from '@mui/material/Divider'
 import SearchIcon from '@mui/icons-material/Search'
 import TuneIcon from '@mui/icons-material/Tune'
 import CloseIcon from '@mui/icons-material/Close'
-import { sortOptions } from '@/data/categories'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import { sortOptions, STORE_PAGE_SIZE } from '@/data/categories'
 import { createClient } from '@/lib/supabase/client'
 import ProductCard from './ProductCard'
 import { matchesSearch } from '@/lib/transliterate'
@@ -36,6 +38,14 @@ import { effectivePrice, variantPrice } from '@/lib/pricing'
  * with the router. Header submissions replace the URL and re-mount the
  * inputs via the `key` derived from the search params.
  */
+const PAGE_SIZE = STORE_PAGE_SIZE
+
+// "?n=48" → 48 (at least one batch, at most a sane upper bound).
+function countFromParam(value) {
+  const n = Number.parseInt(value ?? '', 10)
+  return Number.isFinite(n) ? Math.min(Math.max(PAGE_SIZE, n), 2000) : PAGE_SIZE
+}
+
 export default function ProdavnicaClient({
   initialQ = '',
   initialCat = 'all',
@@ -165,12 +175,65 @@ export default function ProdavnicaClient({
     return sorted
   }, [mergedProducts, search, category, sort])
 
+  // Show PAGE_SIZE products, then the next PAGE_SIZE when the customer scrolls
+  // near the end (or taps "Прикажи повеќе"). Any change of search, category
+  // or sort starts again from the first PAGE_SIZE.
+  const filterKey = `${search}|${category}|${sort}`
+  // Start from ?n= in the address (read here, not on the server: "Back" may
+  // rebuild this view from a cached render that had no ?n=).
+  const [page, setPage] = useState(() => ({
+    key: filterKey,
+    count: countFromParam(searchParams.get('n')),
+  }))
+  const visibleCount = page.key === filterKey ? page.count : PAGE_SIZE
+  const visible = filtered.slice(0, visibleCount)
+  const remaining = filtered.length - visible.length
+  const showMore = useCallback(
+    () => setPage({ key: filterKey, count: visibleCount + PAGE_SIZE }),
+    [filterKey, visibleCount],
+  )
+
+  // Remember how far the list goes in the address (?n=48), so "Back" from a
+  // product page returns to the same spot instead of the first 24.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const current = url.searchParams.get('n')
+    const wanted = visibleCount > PAGE_SIZE ? String(visibleCount) : null
+    if (current === wanted) return
+    if (wanted) url.searchParams.set('n', wanted)
+    else url.searchParams.delete('n')
+    // `null` state: Next.js then syncs its router with the new address
+    window.history.replaceState(null, '', url)
+  }, [visibleCount])
+
+  // Load the next batch automatically a little before the end is reached.
+  const sentinelRef = useRef(null)
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || remaining <= 0 || typeof IntersectionObserver === 'undefined') return undefined
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) showMore()
+      },
+      { rootMargin: '0px 0px 700px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [remaining, showMore])
+
+  const moreHref = useMemo(() => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('n', String(visibleCount + PAGE_SIZE))
+    return `/prodavnica?${params}`
+  }, [searchParams, visibleCount])
+
   const pushUrl = (nextQ, nextCat) => {
     const params = new URLSearchParams(searchParams.toString())
     if (nextQ) params.set('q', nextQ)
     else params.delete('q')
     if (nextCat && nextCat !== 'all') params.set('cat', nextCat)
     else params.delete('cat')
+    params.delete('n') // a new filter starts from the first page again
     const qs = params.toString()
     router.replace(qs ? `/prodavnica?${qs}` : '/prodavnica', { scroll: false })
   }
@@ -392,11 +455,12 @@ export default function ProdavnicaClient({
                 },
               }}
             >
-              {filtered.map((p, i) => (
+              {visible.map((p, i) => (
                 <Box
                   key={p.id}
                   className="a-fade-up"
-                  style={{ '--d': `${Math.min(i, 8) * 70}ms` }}
+                  // Each new batch staggers in from its own first card
+                  style={{ '--d': `${Math.min(i % PAGE_SIZE, 8) * 70}ms` }}
                   sx={{ height: '100%' }}
                 >
                   <ProductCard product={p} />
@@ -404,6 +468,31 @@ export default function ProdavnicaClient({
               ))}
             </Box>
           )}
+
+          {remaining > 0 ? (
+            <Stack ref={sentinelRef} spacing={1.25} sx={{ alignItems: 'center', mt: { xs: 4, md: 5 } }}>
+              <Typography variant="body2" color="text.secondary">
+                Прикажани {visible.length} од {filtered.length}
+              </Typography>
+              {/* A real link, so search engines can reach every product; in the
+                  browser it just shows the next batch without reloading. */}
+              <Button
+                component={Link}
+                href={moreHref}
+                scroll={false}
+                onClick={(e) => {
+                  e.preventDefault()
+                  showMore()
+                }}
+                variant="outlined"
+                size="large"
+                endIcon={<ExpandMoreIcon />}
+                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3 }}
+              >
+                Прикажи повеќе ({remaining})
+              </Button>
+            </Stack>
+          ) : null}
         </Box>
       </Box>
 

@@ -169,6 +169,26 @@ a {
 }
 .logo-link:hover .astorija-star { transform: rotate(72deg); }
 
+/* "Прашај го Аце" chat (components/ace/AceChat.jsx). Fill mode stays
+   `backwards`: a leftover transform on the panel would trap fixed children. */
+.ace-panel {
+  transform-origin: bottom right;
+  animation: a-ace-in 0.32s var(--ease-out) backwards;
+}
+.ace-msg { animation: a-ace-msg 0.28s var(--ease-out) backwards; }
+.ace-dot { animation: a-ace-dot 1s ease-in-out infinite; }
+.ace-label { animation: a-ace-msg 0.4s var(--ease-out) 1.2s backwards; }
+@keyframes a-ace-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+}
+@keyframes a-ace-msg {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes a-ace-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
 /* Checkout: a hand taps the terms checkbox once it is the only step left
    (components/store/TermsHint.jsx). Base styles are the resting pose, so with
    "reduce motion" the hand simply points and the ripple stays hidden. */

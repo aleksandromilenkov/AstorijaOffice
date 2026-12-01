@@ -65,7 +65,7 @@ const fetchProductBySlug = cache(async (slug) => {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('products')
-    .select('id,title,slug,description,image_url,images,price,sale_price,sale_ends_at,category_id,in_stock,created_at,specs,categories(name,slug),product_variants(id,label,price,sort_order)')
+    .select('id,title,slug,description,image_url,images,price,sale_price,sale_ends_at,category_id,in_stock,created_at,specs,meta,categories(name,slug),product_variants(id,label,price,sort_order)')
     .eq('slug', slug)
     .maybeSingle()
 

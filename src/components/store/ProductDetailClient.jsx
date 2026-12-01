@@ -315,7 +315,7 @@ export default function ProductDetailClient({ product, loadError }) {
               showSavings
             />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-              Цената е со вклучен ДДВ · Бесплатна достава
+              Цената е со вклучен ДДВ · {product.meta?.delivery_note || 'Бесплатна достава'}
             </Typography>
             {onSale && product.sale_ends_at ? (
               <Box sx={{ mt: 1 }}>

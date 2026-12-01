@@ -231,7 +231,8 @@ export default function PromoCard({ product, layout = 'horizontal' }) {
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center', color: 'text.secondary' }}>
           <LocalShippingOutlinedIcon fontSize="small" />
           <Typography variant="caption" sx={{ fontWeight: 600 }}>
-            Бесплатна достава · Плаќање при достава
+            {/* products.meta.delivery_note overrides the shop-wide free delivery (e.g. calendars: 10+) */}
+            {product.meta?.delivery_note || 'Бесплатна достава'} · Плаќање при достава
           </Typography>
         </Stack>
       </Stack>

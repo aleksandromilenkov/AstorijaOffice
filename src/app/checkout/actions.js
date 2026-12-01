@@ -99,6 +99,7 @@ export async function placeOrder(payload) {
         shipping_city: customer.city,
         shipping_address: customer.address,
         total_amount: data.total_amount,
+        shipping_fee: data.shipping_fee ?? 0,
         lines: data.lines,
         notes: '',
       },
@@ -127,11 +128,14 @@ async function sendOrderEmail({ order }) {
     }
   }
 
+  // Delivery is charged only for some products (e.g. fewer than 10 calendars).
+  const deliveryLine = order.shipping_fee > 0 ? [`• Достава — ${formatMoney(order.shipping_fee)} ден.`] : []
   const itemsBlock = (Array.isArray(order.lines) ? order.lines : [])
     .map(
       (line) =>
         `• ${line.product_name}${line.variant_label ? ` (${line.variant_label})` : ""} x${line.quantity} — ${formatMoney(line.line_total)} ден.`,
     )
+    .concat(deliveryLine)
     .join('\n')
 
   const templateParams = {

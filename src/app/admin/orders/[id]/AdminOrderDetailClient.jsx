@@ -206,6 +206,17 @@ export default function AdminOrderDetailClient({ order, loadError }) {
 
           <Divider sx={{ my: 3 }} />
 
+          {order.shipping_fee > 0 ? (
+            <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 1.5 }}>
+              <Typography variant="body2" color="text.secondary">
+                Достава
+              </Typography>
+              <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                {formatPrice(order.shipping_fee)}
+              </Typography>
+            </Stack>
+          ) : null}
+
           <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
               Вкупно за наплата

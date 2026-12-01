@@ -29,7 +29,7 @@ import { Confetti, SuccessCheck } from './Celebration'
 import PaymentMethods from './PaymentMethods'
 import TermsHint from './TermsHint'
 import PriceTag from '@/components/promo/PriceTag'
-import { effectivePrice, variantPrice } from '@/lib/pricing'
+import { deliveryFee, effectivePrice, variantPrice } from '@/lib/pricing'
 
 export default function CartBody() {
   const { items, count, subtotal, hydrated, updateQty, removeItem, clear, replaceItems } = useCart()
@@ -46,7 +46,9 @@ export default function CartBody() {
   const [error, setError] = useState(null)
   const [orderResult, setOrderResult] = useState(null)
 
-  const shipping = 0
+  // Same rule as place_order in the database (lib/pricing.js → deliveryFee).
+  const delivery = deliveryFee(items)
+  const shipping = delivery.fee
   const total = subtotal + shipping
 
   async function handleCheckout() {
@@ -326,6 +328,11 @@ export default function CartBody() {
             <Typography variant="body2" color="text.secondary">Достава</Typography>
             <Typography variant="body2" sx={{ fontWeight: 700 }}>{shipping === 0 ? 'Бесплатна' : formatPrice(shipping)}</Typography>
           </Stack>
+          {delivery.short.map((g) => (
+            <Typography key={g.label} variant="caption" sx={{ color: 'success.dark', fontWeight: 600 }}>
+              Додадете уште {g.missing} {g.label} за бесплатна достава.
+            </Typography>
+          ))}
           <Divider sx={{ my: 0.5 }} />
           <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>Вкупно</Typography>
@@ -468,7 +475,7 @@ function useCartPriceSync(items, replaceItems) {
       if (ids.length > 0) {
         const { data, error } = await createClient()
           .from('products')
-          .select('id,title,slug,price,sale_price,sale_ends_at,image_url,in_stock,product_variants(id,label,price)')
+          .select('id,title,slug,price,sale_price,sale_ends_at,image_url,in_stock,meta,product_variants(id,label,price)')
           .in('id', ids)
         if (error) return // keep the cart as is; the server re-checks on order
         rows = data ?? []
@@ -521,8 +528,12 @@ function useCartPriceSync(items, replaceItems) {
           regularPrice,
           variantLabel,
           imageUrl: row.image_url || null,
+          delivery: row.meta?.delivery ?? null,
         }
-        if (Object.keys(fresh).some((k) => fresh[k] !== it[k])) updates.set(it.key, fresh)
+        const changed = Object.keys(fresh).some((k) =>
+          k === 'delivery' ? JSON.stringify(fresh[k]) !== JSON.stringify(it[k] ?? null) : fresh[k] !== it[k],
+        )
+        if (changed) updates.set(it.key, fresh)
       }
 
       // Apply to the cart as it is NOW: +/−/remove clicked while the

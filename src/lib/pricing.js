@@ -34,6 +34,40 @@ export function variantUnits(label) {
   return Number.isFinite(n) && n > 1 ? n : null
 }
 
+/**
+ * Delivery for the cart — mirrors `place_order` (migration 20261201100000).
+ * A product can carry a rule in products.meta.delivery:
+ *   { group: 'kalendari', free_from: 10, fee: 150, label: 'календари' }
+ * Lines of one group count together (units = the option's leading number ×
+ * quantity, "5 календари" × 2 = 10). Below free_from the order pays the fee;
+ * with several groups below their minimum, the highest fee (one delivery).
+ * Cart lines carry the rule as `delivery` (set when the cart syncs prices).
+ *
+ * Returns { fee, short: [{ label, missing, fee }] } — `short` lists groups
+ * still below their minimum, for the "add N more for free delivery" hint.
+ */
+export function deliveryFee(items) {
+  const groups = new Map()
+  for (const it of items ?? []) {
+    const rule = it?.delivery
+    if (!rule?.group || !Number.isInteger(rule.free_from) || !Number.isInteger(rule.fee)) continue
+    const lead = String(it.variantLabel ?? '').match(/^\s*(\d{1,6})/)
+    const units = Math.max(1, lead ? Number(lead[1]) : 1) * (it.qty ?? 1)
+    const g = groups.get(rule.group) ?? { units: 0, rule }
+    g.units += units
+    groups.set(rule.group, g)
+  }
+  let fee = 0
+  const short = []
+  for (const { units, rule } of groups.values()) {
+    if (units < rule.free_from) {
+      fee = Math.max(fee, rule.fee)
+      short.push({ label: rule.label ?? 'парчиња', missing: rule.free_from - units, fee: rule.fee })
+    }
+  }
+  return { fee, short }
+}
+
 /** Sorted options of a product row that embedded `product_variants(...)`. */
 export function sortedVariants(product) {
   return [...(product?.product_variants ?? [])].sort(

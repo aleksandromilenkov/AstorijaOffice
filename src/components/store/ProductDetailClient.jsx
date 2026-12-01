@@ -180,9 +180,12 @@ export default function ProductDetailClient({ product, loadError }) {
                   onClick={() => showPhoto(photoIndex + delta)}
                   sx={{
                     position: 'absolute',
-                    top: '50%',
+                    // Centred with calc, not translateY(-50%): the theme's
+                    // press effect (transform: scale) would replace the
+                    // translate, the button would jump down under the cursor
+                    // and the click would be lost.
+                    top: 'calc(50% - 20px)',
                     [side]: 12,
-                    transform: 'translateY(-50%)',
                     zIndex: 2,
                     bgcolor: 'rgba(255,255,255,0.9)',
                     boxShadow: '0 4px 14px rgba(0,0,0,0.15)',

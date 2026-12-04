@@ -67,6 +67,7 @@ export default function ProductCard({ product }) {
         {/* Product image */}
         <ProductImg
           src={product.imageUrl}
+          width={800}
           alt={product.name}
           sx={{
             width: '100%',
@@ -80,6 +81,7 @@ export default function ProductCard({ product }) {
         {product.hoverImageUrl ? (
           <ProductImg
             src={product.hoverImageUrl}
+            width={800}
             alt=""
             className="card-hover-photo"
             sx={{

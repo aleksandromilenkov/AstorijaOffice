@@ -31,6 +31,7 @@ import PriceTag from '@/components/promo/PriceTag'
 import Countdown from '@/components/promo/Countdown'
 import ProductImageZoom from './ProductImageZoom'
 import ProductImg from './ProductImg'
+import { categoryPath } from '@/lib/seo'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 
@@ -118,6 +119,11 @@ export default function ProductDetailClient({ product, loadError }) {
         <Link href="/prodavnica" style={{ color: 'inherit', textDecoration: 'none' }}>
           Продавница
         </Link>
+        {product.categories?.slug ? (
+          <Link href={categoryPath(product.categories.slug)} style={{ color: 'inherit', textDecoration: 'none' }}>
+            {product.categories.name}
+          </Link>
+        ) : null}
         <Typography color="text.primary" sx={{ fontWeight: 600 }}>
           {product.title}
         </Typography>
@@ -261,7 +267,7 @@ export default function ProductDetailClient({ product, loadError }) {
                   '&:focus-visible': { outline: '3px solid rgba(215,31,43,0.35)', outlineOffset: 2 },
                 }}
               >
-                <ProductImg src={src} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                <ProductImg src={src} alt="" width={240} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               </Box>
             ))}
           </Box>

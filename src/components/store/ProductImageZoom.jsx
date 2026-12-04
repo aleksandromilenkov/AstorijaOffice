@@ -11,6 +11,7 @@ import RefreshIcon from '@mui/icons-material/Refresh'
 import CloseIcon from '@mui/icons-material/Close'
 import SearchIcon from '@mui/icons-material/Search'
 import { PRODUCT_PLACEHOLDER } from './ProductImg'
+import { optimizedImage } from '@/lib/images'
 import { styled } from '@mui/material/styles'
 
 /**
@@ -123,7 +124,7 @@ export default function ProductImageZoom({ imageUrl, alt }) {
       >
         {/* The visible image */}
         <StyledImage
-          src={src}
+          src={optimizedImage(src, 1200)}
           alt={alt}
           onError={() => imageUrl && setFailedSrc(imageUrl)}
           sx={{
@@ -195,7 +196,7 @@ export default function ProductImageZoom({ imageUrl, alt }) {
             onClick={(e) => e.stopPropagation()}
           >
             <ModalImage
-              src={src}
+              src={optimizedImage(src, 2200)}
               alt={alt}
               sx={{
                 cursor: zoom > 1 ? 'grab' : 'default',

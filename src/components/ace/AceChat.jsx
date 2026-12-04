@@ -18,6 +18,7 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import Logo from '@/components/brand/Logo'
 import { company } from '@/content'
 import { createClient } from '@/lib/supabase/client'
+import { categoryPath } from '@/lib/seo'
 import { trackOrder } from '@/app/sledenje/actions'
 import { ORDER_STATUSES, statusLabel } from '@/lib/orderStatus'
 import { ACE_GREETING, ACE_NAME, ACE_TOPICS, matchTopic } from '@/data/aceBot'
@@ -484,7 +485,7 @@ function CategoryLinks({ categories, onNavigate }) {
         <Box
           key={category.slug}
           component={Link}
-          href={`/prodavnica?cat=${encodeURIComponent(category.slug)}`}
+          href={categoryPath(category.slug)}
           onClick={onNavigate}
           sx={{
             fontSize: '0.82rem',

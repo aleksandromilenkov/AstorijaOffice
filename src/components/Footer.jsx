@@ -12,6 +12,8 @@ import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined'
 import Logo from '@/components/brand/Logo'
 import { company, footer, fullAddress } from '@/content'
+import { FOOTER_CATEGORIES } from '@/data/categoryPages'
+import { categoryPath } from '@/lib/seo'
 
 const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   `${company.address}, ${company.city}`,
@@ -201,6 +203,18 @@ export default function Footer() {
                 </Box>
               </IconLine>
             </Box>
+          </Box>
+        </Box>
+
+        {/* Popular categories: links to the category pages on every page */}
+        <Box component="nav" aria-label="Категории" sx={{ mt: { xs: 5, md: 6 } }}>
+          <ColTitle>Печатење и производи</ColTitle>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2.25, rowGap: 1 }}>
+            {FOOTER_CATEGORIES.map((c) => (
+              <Box key={c.slug} component={Link} href={categoryPath(c.slug)} sx={linkSx}>
+                {c.label}
+              </Box>
+            ))}
           </Box>
         </Box>
 

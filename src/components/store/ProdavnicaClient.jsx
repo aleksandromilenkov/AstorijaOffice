@@ -22,7 +22,7 @@ import { sortOptions, STORE_PAGE_SIZE } from '@/data/categories'
 import { createClient } from '@/lib/supabase/client'
 import ProductCard from './ProductCard'
 import { matchesSearch } from '@/lib/transliterate'
-import { effectivePrice, variantPrice } from '@/lib/pricing'
+import { toCardProduct } from '@/lib/productCards'
 
 /**
  * The interactive "Продавница" view.
@@ -131,27 +131,9 @@ export default function ProdavnicaClient({
   }, [dbCategories])
 
   const mergedProducts = useMemo(() => {
-    return dbProducts.map((product) => {
-      const options = product.product_variants ?? []
-      // With quantity options, show the cheapest option ("од ... ден.").
-      const regular = options.length ? Math.min(...options.map((v) => v.price)) : product.price
-      const current = options.length ? variantPrice(product, regular) : effectivePrice(product)
-      return {
-      id: product.id,
-      name: product.title,
-      slug: product.slug,
-      description: product.description ?? '',
-      specs: product.specs ?? [],
-      hasVariants: options.length > 0,
-      price: current,
-      regularPrice: regular,
-      imageUrl: product.image_url,
-      hoverImageUrl: product.images?.[1] ?? null,
-      inStock: product.in_stock ?? true,
-      category: categoryKeyById.get(product.category_id) ?? 'all',
-      createdAt: product.created_at,
-      }
-    })
+    return dbProducts.map((product) =>
+      toCardProduct(product, categoryKeyById.get(product.category_id) ?? 'all'),
+    )
   }, [dbProducts, categoryKeyById])
 
   const filtered = useMemo(() => {

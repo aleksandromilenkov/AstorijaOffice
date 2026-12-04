@@ -90,6 +90,7 @@ export default function PromoCard({ product, layout = 'horizontal' }) {
         <ProductImg
           className="promo-img"
           src={product.image_url}
+          width={900}
           alt={product.title}
           sx={{
             position: 'absolute',

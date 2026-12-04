@@ -14,7 +14,8 @@ export const SITE_NAME_LATIN = 'Astorija'
 export const absoluteUrl = (path = '/') => `${siteOrigin}${path.startsWith('/') ? path : `/${path}`}`
 
 export const productPath = (slug) => `/prodavnica/${encodeURIComponent(slug)}`
-export const categoryPath = (slug) => `/prodavnica?cat=${encodeURIComponent(slug)}`
+// Category landing page (app/[kategorija]): /vizitki, /nalepnici …
+export const categoryPath = (slug) => `/${encodeURIComponent(slug)}`
 
 export { latinName }
 

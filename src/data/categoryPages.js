@@ -128,20 +128,54 @@ export function categoryPage(slug, name) {
   return CATEGORY_PAGES[slug] ?? defaultCategoryPage(name)
 }
 
+/**
+ * Delivery rules of a category's products (products.meta.delivery), one per
+ * group: [{ label, free_from, fee }]. Empty = everything is delivered free.
+ */
+export function deliveryRules(products) {
+  const byGroup = new Map()
+  for (const p of products) {
+    const r = p.delivery
+    if (r?.group && Number.isInteger(r.free_from) && Number.isInteger(r.fee) && !byGroup.has(r.group)) {
+      byGroup.set(r.group, { label: r.label ?? 'парчиња', free_from: r.free_from, fee: r.fee })
+    }
+  }
+  return [...byGroup.values()].sort((a, b) => a.free_from - b.free_from)
+}
+
+/** "бесплатна од 10 календари, за помалку 150 ден." (ends with a period) */
+export function ruleText(rule) {
+  return `бесплатна од ${rule.free_from} ${rule.label}, за помалку ${rule.fee} ден.`
+}
+
 /** Short reasons to order — all facts from the site. */
-export const CATEGORY_BENEFITS = [
-  'Бесплатна достава низ цела Македонија',
-  'Плаќање во готово при достава',
-  'Фирмите можат да платат и со фактура',
-  `Печатница во ${company.city} од ${company.founded}`,
-]
+/**
+ * `allRuled`: every product of the category has a delivery rule. One rule →
+ * its exact minimum; several, or a mix with always-free products → a general
+ * line (the exact rules are in the questions, on each product and in the cart).
+ */
+export function categoryBenefits(rules = [], allRuled = false) {
+  let delivery = 'Бесплатна достава низ цела Македонија'
+  if (rules.length === 1 && allRuled) delivery = `Бесплатна достава од ${rules[0].free_from} ${rules[0].label}`
+  else if (rules.length && allRuled) delivery = 'Бесплатна достава при поголеми количини'
+  else if (rules.length) delivery = 'Бесплатна достава за повеќето производи'
+  return [
+    delivery,
+    'Плаќање во готово при достава',
+    'Фирмите можат да платат и со фактура',
+    `Печатница во ${company.city} од ${company.founded}`,
+  ]
+}
 
 /** Questions and answers shown on every category page (and as FAQ data). */
-export function categoryFaq({ print }) {
+export function categoryFaq({ print }, rules = [], allRuled = false) {
+  const ruleList = rules.map((r) => `за ${r.label} — ${ruleText(r)}`).join('; ')
   return [
     {
       q: 'Колку чини доставата?',
-      a: 'Доставата е бесплатна низ цела Македонија.',
+      a: !rules.length
+        ? 'Доставата е бесплатна низ цела Македонија.'
+        : `${allRuled ? 'Доставата низ цела Македонија е бесплатна при поголеми количини' : 'Доставата е бесплатна низ цела Македонија, освен'}: ${ruleList} Точниот износ за достава го гледате во кошничката, пред да нарачате.`,
     },
     {
       q: 'За колку време ќе ја добијам нарачката?',

@@ -16,7 +16,6 @@ import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded'
 import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded'
 import ProductCard from './ProductCard'
 import { ViberIcon } from '@/components/ace/ViberIcon'
-import { CATEGORY_BENEFITS } from '@/data/categoryPages'
 import { categoryPath } from '@/lib/seo'
 import { company } from '@/content'
 
@@ -26,10 +25,9 @@ import { company } from '@/content'
  * answers, and links to the other categories. Data comes from the server
  * page (app/[kategorija]/page.js).
  */
-export default function CategoryLanding({ category, latin, page, faq, products, others }) {
+export default function CategoryLanding({ category, page, benefits, faq, products, others }) {
   const available = products.filter((p) => p.inStock)
   const from = available.length ? Math.min(...available.map((p) => p.price)) : null
-  const latinTitle = latin && latin !== category.name ? latin : null
 
   return (
     <Box sx={{ maxWidth: 1180, mx: 'auto', px: { xs: 2, md: 4 }, py: { xs: 3, md: 6 } }}>
@@ -60,9 +58,6 @@ export default function CategoryLanding({ category, latin, page, faq, products, 
         >
           {page.h1}
         </Typography>
-        {latinTitle ? (
-          <Typography sx={{ color: 'text.secondary', mt: 0.75, fontSize: '0.95rem' }}>{latinTitle}</Typography>
-        ) : null}
         {page.intro.map((text) => (
           <Typography key={text} sx={{ mt: 2, fontSize: { xs: '1.02rem', md: '1.1rem' }, lineHeight: 1.65 }}>
             {text}
@@ -70,7 +65,7 @@ export default function CategoryLanding({ category, latin, page, faq, products, 
         ))}
 
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: 1, md: 2 }, mt: 2.5 }}>
-          {CATEGORY_BENEFITS.map((text) => (
+          {benefits.map((text) => (
             <Stack key={text} direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
               <CheckCircleRoundedIcon sx={{ fontSize: 18, color: 'success.main' }} />
               <Typography sx={{ fontSize: '0.92rem', fontWeight: 600 }}>{text}</Typography>

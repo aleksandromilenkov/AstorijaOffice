@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import CategoryLanding from '@/components/store/CategoryLanding'
 import { createPublicClient } from '@/lib/supabase/public'
 import { PRODUCT_CARD_COLUMNS, toCardProduct } from '@/lib/productCards'
-import { categoryPage, categoryFaq } from '@/data/categoryPages'
+import { categoryPage, categoryFaq, categoryBenefits, deliveryRules } from '@/data/categoryPages'
 import {
   SITE_NAME,
   withLatin,
@@ -79,10 +79,13 @@ function describe(category, page, products) {
   const inStock = products.filter((p) => p.inStock)
   const from = inStock.length ? Math.min(...inStock.map((p) => p.price)) : null
   const latin = latinName(category.name)
+  const rules = deliveryRules(products)
   const parts = [
     `${page.h1}${latin && latin !== category.name ? ` (${latin.toLowerCase()})` : ''} од печатница Асторија, Свети Николе.`,
     from != null ? `Цени од ${from} ден.` : '',
-    'Бесплатна достава низ цела Македонија и плаќање при достава.',
+    rules.length
+      ? 'Бесплатна достава при поголеми количини и плаќање при достава.'
+      : 'Бесплатна достава низ цела Македонија и плаќање при достава.',
   ]
   return parts.filter(Boolean).join(' ')
 }
@@ -133,7 +136,10 @@ export default async function CategoryLandingPage({ params }) {
 
   const { category, products, others } = data
   const page = categoryPage(category.slug, category.name)
-  const faq = categoryFaq(page)
+  const rules = deliveryRules(products)
+  const allRuled = products.length > 0 && products.every((p) => p.delivery)
+  const faq = categoryFaq(page, rules, allRuled)
+  const benefits = categoryBenefits(rules, allRuled)
   const path = categoryPath(category.slug)
 
   const structuredData = [
@@ -175,8 +181,8 @@ export default async function CategoryLandingPage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(structuredData)} />
       <CategoryLanding
         category={category}
-        latin={latinName(category.name)}
         page={page}
+        benefits={benefits}
         faq={faq}
         products={products}
         others={others}

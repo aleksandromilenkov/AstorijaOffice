@@ -2,7 +2,7 @@ import { effectivePrice, variantPrice } from '@/lib/pricing'
 
 /** Columns a product card needs — select these from `products`. */
 export const PRODUCT_CARD_COLUMNS =
-  'id,title,slug,description,image_url,images,price,sale_price,sale_ends_at,category_id,in_stock,created_at,specs,product_variants(id,price)'
+  'id,title,slug,description,image_url,images,price,sale_price,sale_ends_at,category_id,in_stock,created_at,specs,meta,product_variants(id,price)'
 
 /**
  * A `products` row → the props ProductCard expects. With quantity options
@@ -27,5 +27,8 @@ export function toCardProduct(product, categorySlug = 'all') {
     inStock: product.in_stock ?? true,
     category: categorySlug,
     createdAt: product.created_at,
+    // Delivery rule when the product isn't always delivered free
+    // ({ group, free_from, fee, label }, see lib/pricing deliveryFee)
+    delivery: product.meta?.delivery ?? null,
   }
 }

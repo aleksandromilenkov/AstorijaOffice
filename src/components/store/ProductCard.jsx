@@ -30,7 +30,7 @@ import ProductImg from './ProductImg'
  * Owns its own local `qty` state until "Додади во кошничка" is clicked.
  * That keeps the parent grid from re-rendering on every +/- tap.
  */
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, priority = false }) {
   const { addItem } = useCart()
   const [qty, setQty] = useState(1)
 
@@ -67,7 +67,8 @@ export default function ProductCard({ product }) {
         {/* Product image */}
         <ProductImg
           src={product.imageUrl}
-          width={800}
+          width={600}
+          priority={priority}
           alt={product.name}
           sx={{
             width: '100%',
@@ -81,7 +82,7 @@ export default function ProductCard({ product }) {
         {product.hoverImageUrl ? (
           <ProductImg
             src={product.hoverImageUrl}
-            width={800}
+            width={600}
             alt=""
             className="card-hover-photo"
             sx={{

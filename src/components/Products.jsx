@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import Reveal from '@/components/Reveal'
 import Container from '@mui/material/Container'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -9,7 +9,9 @@ import Portal from '@mui/material/Portal'
 import Gallery from './Gallery'
 import { products } from '@/content'
 
-const SHIRTS = Array.from({ length: products.shirtCount }, (_, i) => `/img/products/shirt${i + 1}.jpg`)
+// 480 px WebP thumbnails of public/img/products/shirtN.jpg (the grid tiles);
+// the full-screen gallery uses the larger shirtN.webp.
+const SHIRTS = Array.from({ length: products.shirtCount }, (_, i) => `/img/products/shirt${i + 1}-thumb.webp`)
 
 export default function Products() {
   const [galleryStart, setGalleryStart] = useState(null)
@@ -37,17 +39,21 @@ export default function Products() {
             }}
           >
             {SHIRTS.map((src, i) => (
-              <motion.div
+              // A real button: also opens the gallery from the keyboard
+              <Reveal
                 key={i}
+                component="button"
+                type="button"
+                y={14}
+                delay={Math.min(i, 11) * 30}
                 onClick={() => setGalleryStart(i)}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.01 }}
-                whileHover={{ scale: 1.03 }}
-                style={{ cursor: 'pointer' }}
+                aria-label={`Отвори ја сликата ${i + 1} во галеријата`}
+                sx={{ display: 'block', width: '100%', p: 0, border: 0, background: 'none', cursor: 'pointer', font: 'inherit' }}
               >
                 <Box
                   sx={{
+                    transition: 'transform 0.3s ease',
+                    'button:hover > &, button:focus-visible > &': { transform: 'scale(1.03)' },
                     aspectRatio: '1 / 1',
                     borderRadius: 1.5,
                     overflow: 'hidden',
@@ -58,7 +64,10 @@ export default function Products() {
                   <Box
                     component="img"
                     src={src}
-                    alt={`T-shirt design ${i + 1}`}
+                    alt={`Отпечатена маичка ${i + 1}`}
+                    loading="lazy"
+                    width={480}
+                    height={480}
                     sx={{
                       width: '100%',
                       height: '100%',
@@ -104,7 +113,7 @@ export default function Products() {
                     </Box>
                   </Box>
                 </Box>
-              </motion.div>
+              </Reveal>
             ))}
           </Box>
         </Container>

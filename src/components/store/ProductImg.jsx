@@ -12,8 +12,10 @@ export const PRODUCT_PLACEHOLDER = '/img/placeholder-product.svg'
  * Accepts the same `sx` / extra props as an MUI Box rendered as <img>.
  * `width`: the largest size it is shown at, in CSS px — Cloudinary photos are
  * then delivered resized and as WebP/AVIF (see lib/images.js).
+ * `priority`: for the first photos on screen — loaded right away with high
+ * priority instead of lazily (faster "largest contentful paint").
  */
-export default function ProductImg({ src, alt = '', sx, width, ...rest }) {
+export default function ProductImg({ src, alt = '', sx, width, priority = false, ...rest }) {
   const [failedSrc, setFailedSrc] = useState(null)
   const broken = !src || failedSrc === src
 
@@ -22,7 +24,8 @@ export default function ProductImg({ src, alt = '', sx, width, ...rest }) {
       component="img"
       src={broken ? PRODUCT_PLACEHOLDER : optimizedImage(src, width)}
       alt={alt}
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
       onError={() => {
         if (src) setFailedSrc(src)
       }}

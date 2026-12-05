@@ -22,6 +22,10 @@ import { formatPrice } from '@/lib/formatPrice'
 import { createClient } from '@/lib/supabase/client'
 import { getOrderLines } from '@/lib/orderLines'
 
+// Orders are loaded newest first, PAGE_SIZE at a time ("Вчитај уште").
+const PAGE_SIZE = 100
+const ORDER_COLUMNS =
+  'id,created_at,status,shipping_name,shipping_phone,shipping_city,shipping_address,total_amount,notes,order_items(product_name,quantity)'
 
 export default function AdminOrdersPage() {
   const supabase = createClient()
@@ -30,6 +34,8 @@ export default function AdminOrdersPage() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -40,11 +46,9 @@ export default function AdminOrdersPage() {
 
       const { data, error: fetchError } = await supabase
         .from('orders')
-        .select(
-          'id,created_at,status,shipping_name,shipping_phone,shipping_city,shipping_address,total_amount,notes,order_items(product_name,quantity)',
-        )
+        .select(ORDER_COLUMNS)
         .order('created_at', { ascending: false })
-        .limit(200)
+        .range(0, PAGE_SIZE - 1)
 
       if (cancelled) return
 
@@ -53,6 +57,7 @@ export default function AdminOrdersPage() {
         setOrders([])
       } else {
         setOrders(data ?? [])
+        setHasMore((data ?? []).length === PAGE_SIZE)
       }
       setLoading(false)
     }
@@ -62,6 +67,27 @@ export default function AdminOrdersPage() {
       cancelled = true
     }
   }, [supabase])
+
+  async function loadMore() {
+    setLoadingMore(true)
+    const from = orders.length
+    const { data, error: fetchError } = await supabase
+      .from('orders')
+      .select(ORDER_COLUMNS)
+      .order('created_at', { ascending: false })
+      .range(from, from + PAGE_SIZE - 1)
+    if (fetchError) {
+      setError(fetchError.message)
+    } else {
+      // Skip any order already shown (a new order can shift the pages)
+      setOrders((list) => {
+        const seen = new Set(list.map((o) => o.id))
+        return [...list, ...(data ?? []).filter((o) => !seen.has(o.id))]
+      })
+      setHasMore((data ?? []).length === PAGE_SIZE)
+    }
+    setLoadingMore(false)
+  }
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -229,6 +255,20 @@ export default function AdminOrdersPage() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {!loading ? (
+        <Stack spacing={1} sx={{ alignItems: 'center', mt: 3 }}>
+          <Typography variant="body2" color="text.secondary">
+            Вчитани {orders.length} нарачки
+            {hasMore ? ' — пребарувањето и бројките по статус важат за вчитаните.' : ' (сите).'}
+          </Typography>
+          {hasMore ? (
+            <Button variant="outlined" onClick={loadMore} disabled={loadingMore}>
+              {loadingMore ? 'Се вчитува...' : `Вчитај уште ${PAGE_SIZE}`}
+            </Button>
+          ) : null}
+        </Stack>
+      ) : null}
     </Box>
   )
 }

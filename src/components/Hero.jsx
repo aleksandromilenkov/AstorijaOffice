@@ -136,6 +136,8 @@ export default function Hero() {
               {splitTitle(hero.titlePrefix).map((line, i) => (
                 <span key={line} className="a-line">
                   <span style={{ '--d': `${120 + i * 110}ms` }}>{line}</span>
+                  {/* The lines are separate blocks: without this space Google and
+                      screen readers read "Печатете говашиот бренд…" as one word */}{' '}
                 </span>
               ))}
               <span className="a-line">

@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import Reveal from '@/components/Reveal'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { featured } from '@/content'
@@ -73,12 +73,7 @@ export default function FeaturedIn() {
           },
         }}
       >
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.01 }}
-          transition={{ duration: 0.6 }}
-        >
+        <Reveal y={0}>
           <Box
             className="marquee-track"
             sx={{
@@ -111,7 +106,7 @@ export default function FeaturedIn() {
               />
             ))}
           </Box>
-        </motion.div>
+        </Reveal>
       </Box>
     </Box>
   )

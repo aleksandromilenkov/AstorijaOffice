@@ -107,9 +107,9 @@ export default function CategoryLanding({ category, page, benefits, faq, product
             gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)' },
           }}
         >
-          {products.map((p) => (
+          {products.map((p, i) => (
             <Box key={p.id} sx={{ height: '100%' }}>
-              <ProductCard product={p} />
+              <ProductCard product={p} priority={i < 4} />
             </Box>
           ))}
         </Box>

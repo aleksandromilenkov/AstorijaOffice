@@ -1,0 +1,25 @@
+# Checks every push and pull request with the linter, so mistakes show up on
+# GitHub (red ✗ next to the commit) before or while Netlify deploys.
+# It only reads the code: no secrets, no database, no deploy.
+name: Lint
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint

@@ -7,7 +7,7 @@ import IconButton from '@mui/material/IconButton'
 import { products } from '@/content'
 
 const IMAGES = Array.from({ length: products.shirtCount }, (_, i) => ({
-  file: `shirt${i + 1}.jpg`,
+  file: `shirt${i + 1}.webp`, // WebP, max 1400 px (from shirtN.jpg)
   label: `${products.altPrefix} ${String(i + 1).padStart(2, '0')}`,
 }))
 

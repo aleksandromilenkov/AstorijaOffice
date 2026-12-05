@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
@@ -70,11 +69,10 @@ function ServiceCard({ service, index }) {
   }, [])
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      initial={{ opacity: 0, y: 22 }}
-      animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 }}
-      transition={{ duration: 0.55, delay: index * 0.08 }}
+      className={visible ? 'reveal is-shown' : 'reveal'}
+      style={{ '--d': `${index * 80}ms`, '--ry': '22px' }}
     >
       <Box
         sx={{
@@ -139,7 +137,7 @@ function ServiceCard({ service, index }) {
           {service.desc}
         </Typography>
       </Box>
-    </motion.div>
+    </div>
   )
 }
 

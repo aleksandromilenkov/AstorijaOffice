@@ -445,7 +445,8 @@ export default function ProdavnicaClient({
                   style={{ '--d': `${Math.min(i % PAGE_SIZE, 8) * 70}ms` }}
                   sx={{ height: '100%' }}
                 >
-                  <ProductCard product={p} />
+                  {/* The first row is on screen at once: load those photos first */}
+                  <ProductCard product={p} priority={i < 3} />
                 </Box>
               ))}
             </Box>

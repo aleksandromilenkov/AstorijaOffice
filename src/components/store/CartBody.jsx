@@ -42,6 +42,7 @@ export default function CartBody() {
 
   const [submitting, setSubmitting] = useState(false)
   const [acceptTerms, setAcceptTerms] = useState(false)
+  const honeypotRef = useRef(null)
   const [termsError, setTermsError] = useState(false)
   const [error, setError] = useState(null)
   const [orderResult, setOrderResult] = useState(null)
@@ -83,6 +84,7 @@ export default function CartBody() {
       const result = await placeOrder({
         customer: { name, phone, city, address },
         acceptTerms,
+        website: honeypotRef.current?.value ?? '',
         // Only ids and quantities — prices and the total are taken from the
         // database by the server.
         items: items.map((it) => ({ id: it.id, variantId: it.variantId ?? null, qty: it.qty })),
@@ -386,6 +388,20 @@ export default function CartBody() {
             fullWidth
           />
           <TextField label="Адреса за достава (опционално)" size="small" fullWidth multiline minRows={2} value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
+
+          {/* Honeypot against bots: hidden from people and screen readers, left
+              empty by them; bots that fill every field get their order dropped. */}
+          <Box
+            component="input"
+            ref={honeypotRef}
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            defaultValue=""
+            sx={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+          />
 
           <PaymentMethods />
 

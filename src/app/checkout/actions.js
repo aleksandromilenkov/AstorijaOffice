@@ -17,6 +17,11 @@ const ORDER_ERRORS = {
   too_many_items: 'Премногу различни производи во една нарачка (најмногу 50).',
   invalid_quantity: 'Невалидна количина (1–1000 по производ).',
   terms_not_accepted: 'За да нарачате, потребно е да се согласите со условите за купување.',
+  // Spam limits (migration 20261206100000_order_rate_limit)
+  too_many_orders_phone:
+    'Од овој телефонски број веќе се направени повеќе нарачки во последниов час. Обидете се повторно подоцна или јавете ни се на 070-210-128.',
+  too_many_orders:
+    'Моментално примаме многу нарачки. Обидете се повторно за неколку минути или јавете ни се на 070-210-128.',
   unknown_product:
     'Некој производ во кошничката повеќе не е достапен. Отстранете го и обидете се повторно.',
 }
@@ -38,7 +43,12 @@ function orderErrorMessage(dbMessage = '') {
  *
  * Payload:
  *   { customer: { name, phone, city, address }, items: [{ id, variantId?, qty }],
- *     acceptTerms: true }
+ *     acceptTerms: true, website: '' }
+ *
+ * `website` is a honeypot: a field people never see (CartBody). Simple bots
+ * fill in every field, so a non-empty value means the order is dropped.
+ * The real spam limits are in the database (order_rate_limit migration),
+ * because bots can also call place_order directly.
  *
  * All the real work happens in the `place_order` Postgres function: it
  * validates the input, reads prices from `products` (browser prices are
@@ -49,6 +59,10 @@ function orderErrorMessage(dbMessage = '') {
  * Returns `{ ok: true, orderId, total }` or `{ ok: false, error }`.
  */
 export async function placeOrder(payload) {
+  if (String(payload?.website ?? '').trim()) {
+    console.warn('placeOrder: honeypot filled, order dropped')
+    return { ok: false, error: 'Нарачката не може да се зачува. Обидете се повторно.' }
+  }
   const customer = payload?.customer ?? {}
   const items = Array.isArray(payload?.items) ? payload.items : []
 

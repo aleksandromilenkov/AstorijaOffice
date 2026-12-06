@@ -77,6 +77,13 @@ export default function Contact() {
   const [loading, setLoading] = useState(false)
   const [visible, setVisible] = useState(false)
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' })
+  // Spam guards (see sendEmail): when the form appeared, when it last sent.
+  const openedAt = useRef(0)
+  const lastSentAt = useRef(0)
+
+  useEffect(() => {
+    openedAt.current = Date.now()
+  }, [])
 
   useEffect(() => {
     const el = sectionRef.current
@@ -97,6 +104,26 @@ export default function Contact() {
   const sendEmail = (e) => {
     e.preventDefault()
 
+    // Spam guards. Bots fill the hidden "website" field or send within a
+    // second or two of loading the page; they get a fake "sent" so they don't
+    // retry, and nothing is e-mailed.
+    const form = formRef.current
+    const looksLikeBot =
+      Boolean(form?.elements?.namedItem('website')?.value) || Date.now() - openedAt.current < 3000
+    if (looksLikeBot) {
+      setSnackbar({ open: true, message: contact.snackbar.success, severity: 'success' })
+      form?.reset()
+      return
+    }
+    if (Date.now() - lastSentAt.current < 60_000) {
+      setSnackbar({
+        open: true,
+        message: 'Пораката е веќе испратена. Почекајте една минута пред да испратите нова.',
+        severity: 'info',
+      })
+      return
+    }
+
     // Guard: if EmailJS env vars are missing, surface a clear message.
     if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
       setSnackbar({
@@ -111,6 +138,7 @@ export default function Contact() {
     emailjs
       .sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, PUBLIC_KEY)
       .then(() => {
+        lastSentAt.current = Date.now()
         setLoading(false)
         setSnackbar({ open: true, message: contact.snackbar.success, severity: 'success' })
         formRef.current.reset()
@@ -247,6 +275,7 @@ export default function Contact() {
               ref={formRef}
               onSubmit={sendEmail}
               sx={{
+                position: 'relative',
                 p: { xs: 3, md: 4 },
                 borderRadius: 3,
                 border: '1px solid rgba(215,31,43,0.15)',
@@ -291,6 +320,18 @@ export default function Contact() {
                 rows={5}
                 variant="outlined"
                 sx={FIELD_SX}
+              />
+
+              {/* Honeypot: hidden from people; bots fill it in (see sendEmail) */}
+              <Box
+                component="input"
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                defaultValue=""
+                sx={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
               />
 
               <Button

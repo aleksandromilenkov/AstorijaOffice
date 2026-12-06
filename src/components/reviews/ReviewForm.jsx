@@ -109,7 +109,8 @@ export default function ReviewForm({ productId = null, productTitle = null }) {
           minRows={3}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          helperText={`${body.trim().length}/1000 — најмалку 10 знаци`}
+          placeholder="пр. Одлично! Брзо и квалитетно."
+          helperText={`${body.trim().length}/1000`}
           slotProps={{ htmlInput: { maxLength: 1000 } }}
         />
 

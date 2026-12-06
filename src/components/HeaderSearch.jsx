@@ -13,6 +13,9 @@ import CartIcon from '@/components/store/CartIcon'
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined'
 import { useCart } from '@/store/CartContext'
 
+// Width from which the header shows the full menu and search box instead of ☰.
+export const DESKTOP_NAV = '@media (min-width: 1000px)'
+
 /**
  * Amazon-style header search bar + cart link.
  *
@@ -35,7 +38,8 @@ export default function HeaderSearch() {
   return (
     <Box
       sx={{
-        display: { xs: 'none', md: 'flex' },
+        display: 'none',
+        [DESKTOP_NAV]: { display: 'flex' },
         flex: 1,
         mx: 3,
         alignItems: 'center',

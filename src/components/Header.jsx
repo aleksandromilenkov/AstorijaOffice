@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import AppBar from '@mui/material/AppBar'
 import Toolbar from '@mui/material/Toolbar'
+import { DESKTOP_NAV } from './HeaderSearch'
 import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
@@ -98,6 +99,8 @@ export default function Header() {
             display: 'flex',
             justifyContent: 'space-between',
             minHeight: sticky ? 64 : 80,
+            // a little less side padding on small laptops (see the menu links)
+            px: { md: 2, lg: 3 },
           }}
         >
           <Box
@@ -115,7 +118,9 @@ export default function Header() {
             <Logo height={44} />
           </Box>
 
-          <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 2, flex: 1, ml: 3 }}>
+          {/* Full menu from 1000 px (below that the ☰ menu): with the search box
+              and six links it doesn't fit narrower screens. */}
+          <Box sx={{ display: 'none', [DESKTOP_NAV]: { display: 'flex' }, alignItems: 'center', gap: { md: 0.5, lg: 2 }, flex: 1, ml: { md: 2, lg: 3 } }}>
             <HeaderSearch />
             {navLinks.filter((item) => !item.drawerOnly).map((item) => {
               // Map icon strings from content.js to actual MUI components
@@ -125,6 +130,7 @@ export default function Header() {
                 Info: InfoIcon,
                 Email: EmailIcon,
                 LocalOffer: LocalOfferIcon,
+                Collections: CollectionsOutlinedIcon,
               }[item.icon] || null
 
               return (
@@ -141,6 +147,13 @@ export default function Header() {
                     letterSpacing: '0.02em',
                     whiteSpace: 'nowrap',
                     flexShrink: 0,
+                    ...(item.wideOnly ? { display: { md: 'none', lg: 'inline-flex' } } : {}),
+                    // Below 1536 px: no icons and a slightly smaller font, so all
+                    // six links fit next to the search box.
+                    px: 1,
+                    fontSize: { md: '0.85rem', lg: '0.875rem' },
+                    minWidth: 0,
+                    '& .MuiButton-startIcon': { display: { md: 'none', xl: 'inherit' } },
                     ...(item.variant === 'contained'
                       ? {}
                       : {
@@ -161,7 +174,7 @@ export default function Header() {
                           '&:hover': { bgcolor: 'transparent' },
                         }),
                     // Icons only on wide screens, so the search keeps its room.
-                    '& .MuiButton-startIcon': { display: { md: 'none', lg: 'inherit' } },
+                    '& .MuiButton-startIcon': { display: { md: 'none', xl: 'inherit' } },
                     ...(item.accent ? { color: 'sale.main', '&:hover': { bgcolor: 'rgba(242,106,27,0.08)' } } : {}),
                   }}
                 >
@@ -171,7 +184,7 @@ export default function Header() {
             })}
           </Box>
 
-          <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 1 }}>
+          <Box sx={{ display: 'flex', [DESKTOP_NAV]: { display: 'none' }, alignItems: 'center', gap: 1 }}>
             <IconButton
               component={Link}
               href="/kosnicka"

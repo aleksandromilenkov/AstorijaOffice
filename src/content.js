@@ -35,10 +35,11 @@ export const yearsOfExperience = new Date().getFullYear() - company.founded
 export const fullAddress = `${company.address}, ${company.postalCode} ${company.city}`
 
 export const navLinks = [
-  { label: 'Дома', href: '/', icon: 'Home' },
+  // wideOnly: hidden on small laptops (900–1199 px) to make room — the logo also goes home
+  { label: 'Дома', href: '/', icon: 'Home', wideOnly: true },
   { label: 'Продавница', href: '/prodavnica', icon: 'Storefront' },
   { label: 'Промоции', href: '/promocii', icon: 'LocalOffer', accent: true },
-  { label: 'Наши работи', href: '/nashi-raboti', icon: 'Collections', drawerOnly: true },
+  { label: 'Наши работи', href: '/nashi-raboti', icon: 'Collections' },
   { label: 'Следи нарачка', href: '/sledenje', icon: 'LocalShipping', drawerOnly: true },
   { label: 'За нас', href: '/about', icon: 'Info' },
   { label: 'Контакт', href: '/contact', variant: 'contained', icon: 'Email' },

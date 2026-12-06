@@ -5,6 +5,8 @@ import Reveal from '@/components/Reveal'
 import Container from '@mui/material/Container'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+import LinkButton from '@/components/LinkButton'
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import Portal from '@mui/material/Portal'
 import Gallery from './Gallery'
 import { products } from '@/content'
@@ -115,6 +117,16 @@ export default function Products() {
                 </Box>
               </Reveal>
             ))}
+          </Box>
+          <Box sx={{ textAlign: 'center', mt: 4 }}>
+            <LinkButton
+              href="/nashi-raboti"
+              variant="outlined"
+              endIcon={<ArrowForwardRoundedIcon />}
+              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+            >
+              Види ги сите наши работи
+            </LinkButton>
           </Box>
         </Container>
       </Box>

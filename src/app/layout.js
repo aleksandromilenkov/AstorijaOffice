@@ -5,6 +5,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import CartShell from '@/components/store/CartShell'
 import ContactFab from '@/components/ContactFab'
+import Analytics from '@/components/Analytics'
 import { siteOrigin, SITE_NAME, businessJsonLd, websiteJsonLd, jsonLdHtml } from '@/lib/seo'
 
 const inter = Inter({
@@ -55,6 +56,7 @@ export default function RootLayout({ children }) {
             <main>{children}</main>
             <Footer />
             <ContactFab />
+            <Analytics />
           </CartShell>
         </ThemeRegistry>
       </body>

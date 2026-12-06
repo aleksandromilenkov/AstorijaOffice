@@ -8,6 +8,7 @@ const STATIC_PAGES = [
   { path: '/', priority: 1, changeFrequency: 'daily' },
   { path: '/prodavnica', priority: 0.9, changeFrequency: 'daily' },
   { path: '/promocii', priority: 0.8, changeFrequency: 'daily' },
+  { path: '/nashi-raboti', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/about', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/contact', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/uslovi', priority: 0.3, changeFrequency: 'yearly' },

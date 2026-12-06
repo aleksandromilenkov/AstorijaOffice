@@ -29,9 +29,6 @@ export async function generateMetadata({ params }) {
 
   const categoryName = product.categories?.name
   const description = productDescription(product, categoryName)
-  const images = (product.images?.length ? product.images : [product.image_url]).filter((u) =>
-    u?.startsWith('https://'),
-  )
   const path = productPath(product.slug)
 
   return {
@@ -46,7 +43,7 @@ export async function generateMetadata({ params }) {
       url: path,
       siteName: SITE_NAME,
       locale: 'mk_MK',
-      ...(images.length ? { images: images.map((url) => ({ url, alt: product.title })) } : {}),
+      // Image: ./opengraph-image.js (photo, name, price)
     },
   }
 }
@@ -65,8 +62,11 @@ const fetchProductBySlug = cache(async (slug) => {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('products')
-    .select('id,title,slug,description,image_url,images,price,sale_price,sale_ends_at,category_id,in_stock,created_at,specs,meta,categories(name,slug),product_variants(id,label,price,sort_order)')
+    .select('id,title,slug,description,image_url,images,price,sale_price,sale_ends_at,category_id,in_stock,created_at,specs,meta,categories(name,slug),product_variants(id,label,price,sort_order),reviews(id,created_at,name,city,rating,body,verified,status)')
     .eq('slug', slug)
+    // Only approved reviews (an admin who is logged in could otherwise see pending ones)
+    .eq('reviews.status', 'approved')
+    .order('created_at', { referencedTable: 'reviews', ascending: false })
     .maybeSingle()
 
   if (error) {

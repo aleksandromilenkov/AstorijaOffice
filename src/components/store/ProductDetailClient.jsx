@@ -32,6 +32,10 @@ import Countdown from '@/components/promo/Countdown'
 import ProductImageZoom from './ProductImageZoom'
 import ProductImg from './ProductImg'
 import { categoryPath } from '@/lib/seo'
+import Rating from '@mui/material/Rating'
+import ReviewList from '@/components/reviews/ReviewList'
+import ReviewFormToggle from '@/components/reviews/ReviewFormToggle'
+import { ratingSummary, reviewsLabel } from '@/components/reviews/reviewFormat'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 
@@ -456,6 +460,42 @@ export default function ProductDetailClient({ product, loadError }) {
           {confirmation ? <Alert severity="success">{confirmation}</Alert> : null}
         </Stack>
       </Box>
+
+      <ProductReviews product={product} />
+    </Box>
+  )
+}
+
+/** "Мислења" under the product: approved reviews, average, and the form. */
+function ProductReviews({ product }) {
+  const reviews = product.reviews ?? []
+  const summary = ratingSummary(reviews)
+  return (
+    <Box component="section" id="misljenja" aria-labelledby="product-reviews-heading" sx={{ mt: { xs: 6, md: 8 } }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, mb: 2.5 }}
+      >
+        <Box>
+          <Typography id="product-reviews-heading" variant="h5" component="h2" sx={{ fontWeight: 800 }}>
+            Мислења за производот
+          </Typography>
+          {summary ? (
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 0.5 }}>
+              <Rating value={summary.average} precision={0.1} readOnly size="small" aria-label={`Просечна оценка ${summary.average} од 5`} />
+              <Typography sx={{ fontWeight: 700 }}>{String(summary.average).replace('.', ',')}</Typography>
+              <Typography color="text.secondary">· {reviewsLabel(summary.count)}</Typography>
+            </Stack>
+          ) : (
+            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+              Сè уште нема мислења. Го нарачавте? Бидете први.
+            </Typography>
+          )}
+        </Box>
+        <ReviewFormToggle productId={product.id} productTitle={product.title} label="Оценете го производот" />
+      </Stack>
+      <ReviewList reviews={reviews} />
     </Box>
   )
 }

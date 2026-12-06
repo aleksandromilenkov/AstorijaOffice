@@ -15,6 +15,7 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded'
 import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded'
 import ProductCard from './ProductCard'
+import WorksGrid from '@/components/works/WorksGrid'
 import { ViberIcon } from '@/components/ace/ViberIcon'
 import { categoryPath } from '@/lib/seo'
 import { company } from '@/content'
@@ -25,7 +26,7 @@ import { company } from '@/content'
  * answers, and links to the other categories. Data comes from the server
  * page (app/[kategorija]/page.js).
  */
-export default function CategoryLanding({ category, page, benefits, faq, products, others }) {
+export default function CategoryLanding({ category, page, benefits, faq, products, others, works = [] }) {
   const available = products.filter((p) => p.inStock)
   const from = available.length ? Math.min(...available.map((p) => p.price)) : null
 
@@ -112,6 +113,30 @@ export default function CategoryLanding({ category, page, benefits, faq, product
               <ProductCard product={p} priority={i < 4} />
             </Box>
           ))}
+        </Box>
+      ) : null}
+
+      {/* Real printed jobs of this category */}
+      {works.length > 0 ? (
+        <Box sx={{ mt: { xs: 5, md: 7 } }}>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={1}
+            sx={{ justifyContent: 'space-between', alignItems: { sm: 'flex-end' }, mb: 2 }}
+          >
+            <Typography variant="h5" component="h2" sx={{ fontWeight: 800 }}>
+              Наши работи — {category.name}
+            </Typography>
+            <Button
+              component={Link}
+              href={`/nashi-raboti?kategorija=${encodeURIComponent(category.slug)}`}
+              endIcon={<ArrowForwardRoundedIcon />}
+              sx={{ textTransform: 'none', fontWeight: 700, alignSelf: { xs: 'flex-start', sm: 'auto' } }}
+            >
+              Види ги сите наши работи
+            </Button>
+          </Stack>
+          <WorksGrid works={works} />
         </Box>
       ) : null}
 

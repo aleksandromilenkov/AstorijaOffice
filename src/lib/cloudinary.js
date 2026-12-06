@@ -99,3 +99,21 @@ export function cloudinaryPublicId(imageUrl, cloudName) {
 
   return decodeURIComponent(rest.join('/')).replace(/\.[^/.]+$/, '')
 }
+
+/**
+ * Ask the server to delete an image we no longer use (admin only; the route
+ * checks the session). Failures are only logged: a leftover image is harmless.
+ */
+export async function deleteUploadedImage(url) {
+  if (!url || !url.startsWith('https://res.cloudinary.com/')) return
+  try {
+    const resp = await fetch('/api/cloudinary/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageUrl: url }),
+    })
+    if (!resp.ok) console.warn('Cloudinary delete failed:', await resp.text())
+  } catch (err) {
+    console.warn('Cloudinary delete request failed:', err)
+  }
+}

@@ -10,6 +10,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import { getActivePromotions, soonestEnd } from '@/lib/promotions'
 import { yearsOfExperience } from '@/content'
 import { discountPercent } from '@/lib/pricing'
+import { DEFAULT_OG_IMAGE } from '@/lib/seo'
 import PromoCard from '@/components/promo/PromoCard'
 import Countdown from '@/components/promo/Countdown'
 
@@ -27,6 +28,7 @@ export const metadata = {
     siteName: 'Асторија',
     locale: 'mk_MK',
     type: 'website',
+    images: [DEFAULT_OG_IMAGE],
   },
 }
 

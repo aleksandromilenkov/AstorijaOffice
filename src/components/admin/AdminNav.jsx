@@ -13,6 +13,9 @@ const adminLinks = [
   { label: 'Категории', href: '/admin/categories' },
   { label: 'Продукти', href: '/admin/products' },
   { label: 'Нарачки', href: '/admin/orders' },
+  { label: 'Мислења', href: '/admin/reviews' },
+  { label: 'Наши работи', href: '/admin/works' },
+  { label: 'Статистика', href: '/admin/statistika' },
 ]
 
 export default function AdminNav({ active }) {

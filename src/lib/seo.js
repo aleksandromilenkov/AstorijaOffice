@@ -13,6 +13,9 @@ export const SITE_NAME_LATIN = 'Astorija'
 
 export const absoluteUrl = (path = '/') => `${siteOrigin}${path.startsWith('/') ? path : `/${path}`}`
 
+/** The site-wide share image (app/opengraph-image.js), for pages that set their own openGraph. */
+export const DEFAULT_OG_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'Асторија — печатница и онлајн продавница' }
+
 export const productPath = (slug) => `/prodavnica/${encodeURIComponent(slug)}`
 // Category landing page (app/[kategorija]): /vizitki, /nalepnici …
 export const categoryPath = (slug) => `/${encodeURIComponent(slug)}`
@@ -104,6 +107,26 @@ export function productJsonLd(product, { price, categoryName } = {}) {
     (u) => typeof u === 'string' && u.startsWith('https://'),
   )
   const url = absoluteUrl(productPath(product.slug))
+  // Approved customer reviews (product.reviews) → star rating in Google results
+  const reviews = (product.reviews ?? []).filter((r) => r.rating)
+  const ratingData = reviews.length
+    ? {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: String(Math.round((reviews.reduce((t, r) => t + r.rating, 0) / reviews.length) * 10) / 10),
+          reviewCount: String(reviews.length),
+          bestRating: '5',
+          worstRating: '1',
+        },
+        review: reviews.slice(0, 5).map((r) => ({
+          '@type': 'Review',
+          author: { '@type': 'Person', name: r.name },
+          datePublished: String(r.created_at).slice(0, 10),
+          reviewRating: { '@type': 'Rating', ratingValue: String(r.rating), bestRating: '5', worstRating: '1' },
+          reviewBody: r.body,
+        })),
+      }
+    : {}
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -119,6 +142,7 @@ export function productJsonLd(product, { price, categoryName } = {}) {
     ...(product.specs?.length
       ? { additionalProperty: product.specs.map((s) => ({ '@type': 'PropertyValue', name: 'Спецификација', value: s })) }
       : {}),
+    ...ratingData,
     offers: {
       '@type': 'Offer',
       url,

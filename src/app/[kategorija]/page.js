@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import CategoryLanding from '@/components/store/CategoryLanding'
 import { createPublicClient } from '@/lib/supabase/public'
 import { PRODUCT_CARD_COLUMNS, toCardProduct } from '@/lib/productCards'
+import { getWorks } from '@/lib/works'
 import { categoryPage, categoryFaq, categoryBenefits, deliveryRules } from '@/data/categoryPages'
 import {
   SITE_NAME,
@@ -51,10 +52,19 @@ const loadCategory = cache(async (slug) => {
   ])
   if (productsError) throw new Error(productsError.message)
 
+  // Printed jobs of this category ("Наши работи"); the page works without them.
+  let works = []
+  try {
+    works = await getWorks({ categoryId: category.id, limit: 8 })
+  } catch (error) {
+    console.error('Category page: works failed:', error)
+  }
+
   return {
     category,
     products: (products ?? []).map((p) => toCardProduct(p, category.slug)),
     others: (categories ?? []).filter((c) => c.slug !== category.slug),
+    works,
   }
 })
 
@@ -105,7 +115,6 @@ export async function generateMetadata({ params }) {
   const title = `${withLatin(page.h1)} — ${SITE_NAME}`
   const description = describe(category, page, products)
   const path = categoryPath(category.slug)
-  const image = products.find((p) => p.imageUrl?.startsWith('https://'))?.imageUrl
 
   return {
     title,
@@ -118,7 +127,7 @@ export async function generateMetadata({ params }) {
       url: path,
       siteName: SITE_NAME,
       locale: 'mk_MK',
-      ...(image ? { images: [{ url: image, alt: page.h1 }] } : {}),
+      // Image: ./opengraph-image.js (photo, heading, price)
     },
   }
 }
@@ -134,7 +143,7 @@ export default async function CategoryLandingPage({ params }) {
   }
   if (!data) notFound()
 
-  const { category, products, others } = data
+  const { category, products, others, works } = data
   const page = categoryPage(category.slug, category.name)
   const rules = deliveryRules(products)
   const allRuled = products.length > 0 && products.every((p) => p.delivery)
@@ -186,6 +195,7 @@ export default async function CategoryLandingPage({ params }) {
         faq={faq}
         products={products}
         others={others}
+        works={works}
       />
     </>
   )

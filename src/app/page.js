@@ -6,6 +6,7 @@ import Products from '@/components/Products'
 import WeDesignEverything from '@/components/WeDesignEverything'
 import Services from '@/components/Services'
 import PromotionsSection from '@/components/promo/PromotionsSection'
+import HomeReviews from '@/components/reviews/HomeReviews'
 
 // Re-check promotions at most once a minute (ISR), so new or expired
 // promos show up without a redeploy while the page stays fast.
@@ -27,6 +28,7 @@ export default function HomePage() {
       <Products />
       <WeDesignEverything />
       <Services />
+      <HomeReviews />
     </>
   )
 }

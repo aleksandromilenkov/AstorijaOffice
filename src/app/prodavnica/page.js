@@ -3,7 +3,7 @@ import { permanentRedirect } from 'next/navigation'
 import { latinSlug } from '@/lib/transliterate'
 import ProdavnicaClient from '@/components/store/ProdavnicaClient'
 import { createPublicClient } from '@/lib/supabase/public'
-import { SITE_NAME, withLatin, categoryPath } from '@/lib/seo'
+import { SITE_NAME, withLatin, categoryPath, DEFAULT_OG_IMAGE } from '@/lib/seo'
 
 const SHOP_DESCRIPTION =
   'Купете онлајн од печатница Асторија: визитки, флаери, обрасци, фактури, работни книги, медицински обрасци, фискални ролни, маички, чаши и постери. Бесплатна достава низ цела Македонија. Online prodavnica — vizitki, obrasci, fakturi.'
@@ -47,7 +47,7 @@ export async function generateMetadata({ searchParams }) {
         title,
         description,
         alternates: { canonical: path },
-        openGraph: { type: 'website', title, description, url: path, siteName: SITE_NAME, locale: 'mk_MK' },
+        openGraph: { type: 'website', title, description, url: path, siteName: SITE_NAME, locale: 'mk_MK', images: [DEFAULT_OG_IMAGE] },
         ...noindexSearch,
       }
     }
@@ -63,7 +63,7 @@ export async function generateMetadata({ searchParams }) {
       description: SHOP_DESCRIPTION,
       url: '/prodavnica',
       siteName: SITE_NAME,
-      locale: 'mk_MK',
+      locale: 'mk_MK', images: [DEFAULT_OG_IMAGE],
     },
     ...noindexSearch,
   }

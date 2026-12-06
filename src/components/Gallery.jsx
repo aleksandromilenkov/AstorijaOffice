@@ -6,12 +6,11 @@ import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import { products } from '@/content'
 
-const IMAGES = Array.from({ length: products.shirtCount }, (_, i) => ({
-  file: `shirt${i + 1}.webp`, // WebP, max 1400 px (from shirtN.jpg)
+// Default: the home page shirt photos (WebP, max 1400 px, from shirtN.jpg).
+const SHIRTS = Array.from({ length: products.shirtCount }, (_, i) => ({
+  src: `/img/products/shirt${i + 1}.webp`,
   label: `${products.altPrefix} ${String(i + 1).padStart(2, '0')}`,
 }))
-
-const BASE = '/img/products/'
 
 function ArrowLeft() {
   return (
@@ -28,7 +27,12 @@ function ArrowRight() {
   )
 }
 
-export default function Gallery({ onClose, initialIndex = 0 }) {
+/**
+ * Full-screen photo gallery. `items`: [{ src, label }] — defaults to the
+ * home page shirts; "Наши работи" passes its own photos.
+ */
+export default function Gallery({ onClose, initialIndex = 0, items = SHIRTS }) {
+  const IMAGES = items
   const [current, setCurrent] = useState(initialIndex)
   const [direction, setDir] = useState(1)
   const [animating, setAnim] = useState(false)
@@ -65,11 +69,9 @@ export default function Gallery({ onClose, initialIndex = 0 }) {
     [animating]
   )
 
-  const prev = useCallback(
-    () => go((current - 1 + IMAGES.length) % IMAGES.length, -1),
-    [current, go]
-  )
-  const next = useCallback(() => go((current + 1) % IMAGES.length, 1), [current, go])
+  const count = IMAGES.length
+  const prev = useCallback(() => go((current - 1 + count) % count, -1), [current, count, go])
+  const next = useCallback(() => go((current + 1) % count, 1), [current, count, go])
 
   useEffect(() => {
     function onKey(e) {
@@ -105,7 +107,7 @@ export default function Gallery({ onClose, initialIndex = 0 }) {
   }
 
   const img = IMAGES[current]
-  const altText = `${products.altPrefix} ${String(current + 1).padStart(2, '0')}`
+  const altText = img.label
 
   const slideStyle = {
     transform: animating ? `translateX(${direction * -55}px)` : 'translateX(0)',
@@ -227,7 +229,7 @@ export default function Gallery({ onClose, initialIndex = 0 }) {
         >
           <Box
             component="img"
-            src={`${BASE}${img.file}`}
+            src={img.src}
             alt={altText}
             sx={{
               maxHeight: { xs: '100%', sm: '75vh', md: '70vh' },

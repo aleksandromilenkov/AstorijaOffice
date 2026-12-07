@@ -17,7 +17,7 @@ export const company = {
   name: 'Асторија',
   founded: 2001,
   clients: '5.000+',
-  address: 'ул. Рахилка Гонева 10',
+  address: 'ул. Рахилка Гонева 8',
   city: 'Свети Николе',
   postalCode: '2220',
   country: 'Северна Македонија',

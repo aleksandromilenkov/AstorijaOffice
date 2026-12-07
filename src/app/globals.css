@@ -172,7 +172,7 @@ a {
   .reveal { opacity: 1; transform: none; }
 }
 
-/* Page transition (app/template.js) */
+/* Page transition (components/PageTransition.jsx) */
 .page-enter { animation: a-fade-up 0.55s var(--ease-out) backwards; }
 
 /* Logo: the star turns one point on hover */

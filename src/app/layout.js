@@ -6,6 +6,7 @@ import Footer from '@/components/Footer'
 import CartShell from '@/components/store/CartShell'
 import ContactFab from '@/components/ContactFab'
 import Analytics from '@/components/Analytics'
+import PageTransition from '@/components/PageTransition'
 import { siteOrigin, SITE_NAME, businessJsonLd, websiteJsonLd, jsonLdHtml } from '@/lib/seo'
 
 const inter = Inter({
@@ -53,7 +54,9 @@ export default function RootLayout({ children }) {
         <ThemeRegistry>
           <CartShell>
             <Header />
-            <main>{children}</main>
+            <main>
+              <PageTransition>{children}</PageTransition>
+            </main>
             <Footer />
             <ContactFab />
             <Analytics />

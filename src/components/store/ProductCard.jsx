@@ -17,6 +17,7 @@ import Divider from '@mui/material/Divider'
 import AddIcon from '@mui/icons-material/Add'
 import RemoveIcon from '@mui/icons-material/Remove'
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
+import { announceAdded } from '@/lib/cartAdded'
 import { useCart, MAX_QTY } from '@/store/CartContext'
 import { discountPercent } from '@/lib/pricing'
 import PriceTag from '@/components/promo/PriceTag'
@@ -37,7 +38,10 @@ export default function ProductCard({ product, priority = false }) {
   const dec = () => setQty((q) => Math.max(1, q - 1))
   const inc = () => setQty((q) => Math.min(MAX_QTY, q + 1))
 
-  const onAdd = () => addItem(product, qty)
+  const onAdd = () => {
+    addItem(product, qty)
+    announceAdded(product.name, qty)
+  }
 
   return (
     <Card

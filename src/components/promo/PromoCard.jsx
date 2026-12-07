@@ -11,6 +11,7 @@ import CheckIcon from '@mui/icons-material/Check'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined'
 import { useCart } from '@/store/CartContext'
+import { announceAdded } from '@/lib/cartAdded'
 import { discountPercent, variantPrice } from '@/lib/pricing'
 import ProductImg from '@/components/store/ProductImg'
 import PriceTag from './PriceTag'
@@ -46,6 +47,7 @@ export default function PromoCard({ product, layout = 'horizontal' }) {
       },
       1,
     )
+    announceAdded(product.title, 1)
     setAdded(true)
     setTimeout(() => setAdded(false), 2200)
   }

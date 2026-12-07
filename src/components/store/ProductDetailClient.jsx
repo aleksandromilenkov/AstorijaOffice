@@ -458,7 +458,27 @@ export default function ProductDetailClient({ product, related = [], loadError }
             </Button>
           </Stack>
 
-          {confirmation ? <Alert severity="success">{confirmation}</Alert> : null}
+          {confirmation ? (
+            <Alert
+              severity="success"
+              sx={{ alignItems: 'center', '& .MuiAlert-action': { pt: 0 } }}
+              action={
+                <Button
+                  component={Link}
+                  href="/kosnicka"
+                  color="success"
+                  size="small"
+                  variant="outlined"
+                  startIcon={<ShoppingCartIcon />}
+                  sx={{ textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap' }}
+                >
+                  Види кошничка
+                </Button>
+              }
+            >
+              {confirmation}
+            </Alert>
+          ) : null}
         </Stack>
       </Box>
 

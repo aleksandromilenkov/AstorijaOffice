@@ -17,6 +17,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import Alert from '@mui/material/Alert'
 import AdminNav from '@/components/admin/AdminNav'
+import ExportOrdersButton from '@/components/admin/ExportOrdersButton'
 import { STATUS_KEYS, statusColor, statusLabel } from '@/lib/orderStatus'
 import { formatPrice } from '@/lib/formatPrice'
 import { createClient } from '@/lib/supabase/client'
@@ -25,7 +26,7 @@ import { getOrderLines } from '@/lib/orderLines'
 // Orders are loaded newest first, PAGE_SIZE at a time ("Вчитај уште").
 const PAGE_SIZE = 100
 const ORDER_COLUMNS =
-  'id,created_at,status,shipping_name,shipping_phone,shipping_city,shipping_address,total_amount,notes,order_items(product_name,quantity)'
+  'id,created_at,status,shipping_name,shipping_phone,shipping_city,shipping_address,total_amount,notes,attachments,order_items(product_name,quantity)'
 
 export default function AdminOrdersPage() {
   const supabase = createClient()
@@ -123,9 +124,12 @@ export default function AdminOrdersPage() {
     <Box sx={{ maxWidth: 1180, mx: 'auto', px: 3, py: 4 }}>
       <AdminNav active="/admin/orders" />
 
-      <Typography variant="h4" component="h1" sx={{ mb: 2 }}>
-        Нарачки
-      </Typography>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}>
+        <Typography variant="h4" component="h1">
+          Нарачки
+        </Typography>
+        <ExportOrdersButton />
+      </Stack>
 
       <Paper sx={{ p: 3, mb: 3 }}>
         <Stack
@@ -212,6 +216,16 @@ export default function AdminOrdersPage() {
                     <TableCell>
                       <Typography sx={{ fontWeight: 600 }}>
                         {order.shipping_name}
+                        {/* The customer sent a note or design files */}
+                        {order.attachments?.length || order.notes ? (
+                          <Box
+                            component="span"
+                            title={order.attachments?.length ? `${order.attachments.length} прикачени датотеки` : 'Има забелешка'}
+                            sx={{ ml: 0.75, fontSize: '0.85rem', color: 'primary.main', fontWeight: 700 }}
+                          >
+                            📎{order.attachments?.length ? ` ${order.attachments.length}` : ''}
+                          </Box>
+                        ) : null}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
                         {order.shipping_phone}

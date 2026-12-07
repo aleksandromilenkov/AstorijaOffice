@@ -4,6 +4,8 @@ import { latinSlug } from '@/lib/transliterate'
 import ProductDetailClient from '@/components/store/ProductDetailClient'
 import { createClient } from '@/lib/supabase/server'
 import { effectivePrice } from '@/lib/pricing'
+import { createPublicClient } from '@/lib/supabase/public'
+import { PRODUCT_CARD_COLUMNS, toCardProduct } from '@/lib/productCards'
 import {
   SITE_NAME,
   withLatin,
@@ -24,7 +26,8 @@ export async function generateMetadata({ params }) {
     // fall through to the generic title
   }
   if (!product) {
-    return { title: 'Производ — Асторија' }
+    // The page answers 404 (app/not-found.js)
+    return { title: 'Страницата не е пронајдена — Асторија', robots: { index: false, follow: true } }
   }
 
   const categoryName = product.categories?.name
@@ -75,6 +78,46 @@ const fetchProductBySlug = cache(async (slug) => {
   return data
 })
 
+/**
+ * "Слични производи": up to 4 others from the same category (in stock
+ * first), topped up with the newest products from other categories.
+ * Never throws — the product page works without them.
+ */
+async function fetchRelated(product) {
+  try {
+    const supabase = createPublicClient()
+    const select = `${PRODUCT_CARD_COLUMNS},categories(slug)`
+    const same = product.category_id
+      ? (
+          await supabase
+            .from('products')
+            .select(select)
+            .eq('category_id', product.category_id)
+            .neq('id', product.id)
+            .order('in_stock', { ascending: false })
+            .order('created_at', { ascending: false })
+            .limit(4)
+        ).data ?? []
+      : []
+    let rows = same
+    if (rows.length < 4) {
+      const { data: more } = await supabase
+        .from('products')
+        .select(select)
+        .neq('id', product.id)
+        .eq('in_stock', true)
+        .order('created_at', { ascending: false })
+        .limit(8)
+      const seen = new Set(rows.map((r) => r.id))
+      rows = [...rows, ...(more ?? []).filter((r) => !seen.has(r.id))].slice(0, 4)
+    }
+    return rows.map((r) => toCardProduct(r, r.categories?.slug ?? 'all'))
+  } catch (error) {
+    console.error('Related products failed:', error)
+    return []
+  }
+}
+
 export default async function ProductDetailPage({ params }) {
   const slug = decodeSlug((await params).slug)
 
@@ -105,6 +148,8 @@ export default async function ProductDetailPage({ params }) {
     notFound()
   }
 
+  const related = product ? await fetchRelated(product) : []
+
   let structuredData = null
   if (product) {
     const variants = product.product_variants ?? []
@@ -127,7 +172,7 @@ export default async function ProductDetailPage({ params }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(structuredData)} />
       ) : null}
       <Suspense fallback={null}>
-        <ProductDetailClient product={product} loadError={loadError} />
+        <ProductDetailClient product={product} related={related} loadError={loadError} />
       </Suspense>
     </>
   )

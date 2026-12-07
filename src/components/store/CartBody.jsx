@@ -28,6 +28,8 @@ import ProductImg from './ProductImg'
 import { Confetti, SuccessCheck } from './Celebration'
 import PaymentMethods from './PaymentMethods'
 import TermsHint from './TermsHint'
+import OrderAttachments from './OrderAttachments'
+import { uploadOrderFiles } from '@/lib/orderFiles'
 import PriceTag from '@/components/promo/PriceTag'
 import { deliveryFee, effectivePrice, variantPrice } from '@/lib/pricing'
 
@@ -46,6 +48,10 @@ export default function CartBody() {
   const [termsError, setTermsError] = useState(false)
   const [error, setError] = useState(null)
   const [orderResult, setOrderResult] = useState(null)
+  // Optional note + files for products printed with the customer's design
+  const [notes, setNotes] = useState('')
+  const [files, setFiles] = useState([])
+  const [uploadStatus, setUploadStatus] = useState('')
 
   // Same rule as place_order in the database (lib/pricing.js → deliveryFee).
   const delivery = deliveryFee(items)
@@ -81,9 +87,19 @@ export default function CartBody() {
 
     setSubmitting(true)
     try {
+      // Files first (private bucket), so the order can refer to them.
+      let uploaded = []
+      if (files.length) {
+        setUploadStatus(`Се прикачуваат датотеките (0/${files.length})…`)
+        uploaded = await uploadOrderFiles(files, (done, all) => setUploadStatus(`Се прикачуваат датотеките (${done}/${all})…`))
+        setUploadStatus('')
+      }
+
       const result = await placeOrder({
         customer: { name, phone, city, address },
         acceptTerms,
+        notes,
+        files: uploaded,
         website: honeypotRef.current?.value ?? '',
         // Only ids and quantities — prices and the total are taken from the
         // database by the server.
@@ -96,10 +112,11 @@ export default function CartBody() {
       }
 
       clear()
-      setOrderResult({ orderId: result.orderId, total: result.total })
+      setOrderResult({ orderId: result.orderId, total: result.total, detailsSaved: result.detailsSaved !== false, hadDetails: Boolean(notes.trim() || files.length) })
     } catch (err) {
       setError(err?.message ?? 'Нарачката не успеа. Обидете се повторно.')
     } finally {
+      setUploadStatus('')
       setSubmitting(false)
     }
   }
@@ -161,6 +178,11 @@ export default function CartBody() {
             <Typography variant="body2" color="text.secondary" sx={{ mt: -1.5, mb: 3 }}>
               Зачувајте го бројот — со него и вашиот телефон можете да ја следите нарачката.
             </Typography>
+          ) : null}
+          {orderResult.hadDetails && !orderResult.detailsSaved ? (
+            <Alert severity="warning" sx={{ mb: 3, textAlign: 'left' }}>
+              Нарачката е примена, но забелешката и датотеките не се зачуваа. Пратете ни ги на Viber или е-пошта, со бројот на нарачката.
+            </Alert>
           ) : null}
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'center' }}>
             {shortId ? (
@@ -389,6 +411,8 @@ export default function CartBody() {
           />
           <TextField label="Адреса за достава (опционално)" size="small" fullWidth multiline minRows={2} value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
 
+          <OrderAttachments notes={notes} onNotesChange={setNotes} files={files} onFilesChange={setFiles} disabled={submitting} />
+
           {/* Honeypot against bots: hidden from people and screen readers, left
               empty by them; bots that fill every field get their order dropped. */}
           <Box
@@ -460,6 +484,11 @@ export default function CartBody() {
           >
             {submitting ? <CircularProgress size={22} color="inherit" /> : 'Купи'}
           </Button>
+          {uploadStatus ? (
+            <Typography variant="body2" color="text.secondary" align="center" aria-live="polite">
+              {uploadStatus}
+            </Typography>
+          ) : null}
         </Stack>
       </Box>
     </Box>

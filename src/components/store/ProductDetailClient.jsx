@@ -31,6 +31,7 @@ import PriceTag from '@/components/promo/PriceTag'
 import Countdown from '@/components/promo/Countdown'
 import ProductImageZoom from './ProductImageZoom'
 import ProductImg from './ProductImg'
+import ProductCard from './ProductCard'
 import { categoryPath } from '@/lib/seo'
 import Rating from '@mui/material/Rating'
 import ReviewList from '@/components/reviews/ReviewList'
@@ -46,7 +47,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
  * a quantity stepper on the right. Adding to the cart uses the same
  * `addItem` action as the product grid so the badge updates everywhere.
  */
-export default function ProductDetailClient({ product, loadError }) {
+export default function ProductDetailClient({ product, related = [], loadError }) {
   const { addItem } = useCart()
   const [qty, setQty] = useState(1)
   const [confirmation, setConfirmation] = useState('')
@@ -461,7 +462,28 @@ export default function ProductDetailClient({ product, loadError }) {
         </Stack>
       </Box>
 
+      <RelatedProducts products={related} />
+
       <ProductReviews product={product} />
+    </Box>
+  )
+}
+
+/** "Слични производи" — the same cards as in the store. */
+function RelatedProducts({ products }) {
+  if (!products.length) return null
+  return (
+    <Box component="section" aria-labelledby="related-heading" sx={{ mt: { xs: 6, md: 8 } }}>
+      <Typography id="related-heading" variant="h5" component="h2" sx={{ fontWeight: 800, mb: 2.5 }}>
+        Слични производи
+      </Typography>
+      <Box sx={{ display: 'grid', gap: { xs: 2, md: 3 }, gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' } }}>
+        {products.map((p) => (
+          <Box key={p.id} sx={{ height: '100%' }}>
+            <ProductCard product={p} />
+          </Box>
+        ))}
+      </Box>
     </Box>
   )
 }

@@ -102,6 +102,31 @@ export async function placeOrder(payload) {
     }
   }
 
+  // The customer's note and uploaded files (logo, design …). The files are
+  // already in the private "order-files" bucket; this records them on the
+  // order. If it fails the order still stands — the customer is told to send
+  // the files another way.
+  const notes = String(payload?.notes ?? '').trim().slice(0, 1000)
+  const files = Array.isArray(payload?.files) ? payload.files.slice(0, 5) : []
+  let detailsSaved = true
+  if (notes || files.length) {
+    const { error: detailsError } = await supabase.rpc('add_order_details', {
+      p_order_id: data.order_id,
+      p_phone: String(customer.phone),
+      p_notes: notes,
+      p_files: files.map((f) => ({
+        path: String(f?.path ?? ''),
+        name: String(f?.name ?? '').slice(0, 150),
+        size: Number(f?.size) || null,
+        type: String(f?.type ?? '').slice(0, 100),
+      })),
+    })
+    if (detailsError) {
+      detailsSaved = false
+      console.error('add_order_details failed:', detailsError)
+    }
+  }
+
   // Owner notification. If email fails the order is still saved; the error
   // is only logged (Netlify function logs) — the customer never sees it.
   try {
@@ -115,7 +140,12 @@ export async function placeOrder(payload) {
         total_amount: data.total_amount,
         shipping_fee: data.shipping_fee ?? 0,
         lines: data.lines,
-        notes: '',
+        notes: [
+          notes,
+          files.length ? `Прикачени датотеки: ${files.length} (во админ панелот, кај нарачката)` : '',
+        ]
+          .filter(Boolean)
+          .join('\n'),
       },
     })
     if (!sendResult.ok) {
@@ -125,7 +155,7 @@ export async function placeOrder(payload) {
     console.error('Order notification email threw:', emailError)
   }
 
-  return { ok: true, orderId: data.order_id, total: data.total_amount }
+  return { ok: true, orderId: data.order_id, total: data.total_amount, detailsSaved }
 }
 
 async function sendOrderEmail({ order }) {

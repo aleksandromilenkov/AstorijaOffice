@@ -20,6 +20,7 @@ import { formatPrice } from '@/lib/formatPrice'
 import { updateOrderStatus } from '@/app/admin/orders/actions'
 import { useState } from 'react'
 import { getOrderLines } from '@/lib/orderLines'
+import OrderFilesPanel from '@/components/admin/OrderFilesPanel'
 import { formatDateTimeSkopje } from '@/lib/dates'
 
 
@@ -231,6 +232,8 @@ export default function AdminOrderDetailClient({ order, loadError }) {
         </Paper>
 
         <Stack spacing={3}>
+          <OrderFilesPanel notes={order.notes} attachments={order.attachments ?? []} />
+
           <Paper sx={{ p: 3 }}>
             <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>
               Клиент

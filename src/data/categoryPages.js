@@ -67,6 +67,13 @@ export const CATEGORY_PAGES = {
     print: true,
     intro: ['Капи со ваше лого или натпис — за фирми, клубови, настани и промоции.'],
   },
+  shishenca: {
+    h1: 'Шишенца со печат',
+    print: true,
+    intro: [
+      'Шишенца за вода со ваше лого, име или дизајн — за фирми, спортски клубови, училишта, настани и подароци. Практичен промотивен производ што се користи секој ден.',
+    ],
+  },
   kalendari: {
     h1: 'Календари со печат',
     print: true,
@@ -213,6 +220,7 @@ export const FOOTER_CATEGORIES = [
   { slug: 'pokani', label: 'Покани' },
   { slug: 'maicki', label: 'Маички со печат' },
   { slug: 'chasi', label: 'Чаши со печат' },
+  { slug: 'shishenca', label: 'Шишенца со печат' },
   { slug: 'kalendari', label: 'Календари' },
   { slug: 'komercijalni-obrasci', label: 'Комерцијални обрасци' },
   { slug: 'medicinski-obrasci', label: 'Медицински обрасци' },

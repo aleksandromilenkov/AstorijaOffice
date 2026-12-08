@@ -165,7 +165,7 @@ export const contact = {
   subtitle: 'Испратете ни порака и ќе ви одговориме за неколку часа.',
   fields: {
     name: 'Вашето име',
-    email: 'Вашиот е-пошта',
+    email: 'Вашата е-пошта',
     subject: 'Наслов',
     message: 'Вашата порака',
   },
@@ -176,7 +176,15 @@ export const contact = {
   },
   info: [
     { icon: 'mail', href: `mailto:${company.email}`, text: company.email },
-    ...company.phones.map((p) => ({ icon: 'phone', href: p.href, text: p.text })),
+    // Mobile numbers (07…) also get a "write on Viber" button.
+    ...company.phones.map((p) => ({
+      icon: 'phone',
+      href: p.href,
+      text: p.text,
+      viber: p.text.startsWith('07')
+        ? `viber://chat?number=${encodeURIComponent(p.href.replace('tel:', ''))}`
+        : null,
+    })),
     { icon: 'pin', href: null, text: fullAddress },
   ],
 }

@@ -12,6 +12,7 @@ import Snackbar from '@mui/material/Snackbar'
 import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
 import { contact } from '@/content'
+import { ViberIcon } from '@/components/ace/ViberIcon'
 
 // EmailJS config — must be defined in `.env.local`.
 // We support both the Vite-style `VITE_EMAILJS_*` keys already in the
@@ -233,16 +234,13 @@ export default function Contact() {
           {/* LEFT — contact info */}
           <Grid size={{ xs: 12, md: 4 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {contact.info.map(({ icon, href, text }, i) => (
+              {contact.info.map(({ icon, href, text, viber }, i) => (
                 <Box
                   key={text}
-                  component={href ? 'a' : 'div'}
-                  href={href}
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 2,
-                    p: 2,
+                    gap: 1,
                     borderRadius: 2,
                     border: '1px solid rgba(215,31,43,0.15)',
                     background: 'rgba(215,31,43,0.06)',
@@ -261,8 +259,50 @@ export default function Contact() {
                       : {},
                   }}
                 >
-                  <Box sx={{ color: '#d71f2b', flexShrink: 0 }}>{renderIcon(icon)}</Box>
-                  {text}
+                  <Box
+                    component={href ? 'a' : 'div'}
+                    href={href}
+                    sx={{
+                      flex: 1,
+                      minWidth: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 2,
+                      p: 2,
+                      color: 'inherit',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <Box sx={{ color: '#d71f2b', flexShrink: 0 }}>{renderIcon(icon)}</Box>
+                    {text}
+                  </Box>
+                  {viber ? (
+                    <Box
+                      component="a"
+                      href={viber}
+                      aria-label={`Пишете на Viber на ${text}`}
+                      sx={{
+                        mr: 1.5,
+                        flexShrink: 0,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.75,
+                        px: 1.25,
+                        py: 0.75,
+                        borderRadius: 999,
+                        bgcolor: '#7360f2',
+                        color: '#fff',
+                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        transition: 'background 0.2s',
+                        '&:hover': { bgcolor: '#5f4bd8' },
+                      }}
+                    >
+                      <ViberIcon size={16} />
+                      Viber
+                    </Box>
+                  ) : null}
                 </Box>
               ))}
             </Box>

@@ -12,6 +12,7 @@ import { createClient } from '@/lib/supabase/client'
 const adminLinks = [
   { label: 'Категории', href: '/admin/categories' },
   { label: 'Продукти', href: '/admin/products' },
+  { label: 'Промоции', href: '/admin/promocii' },
   { label: 'Нарачки', href: '/admin/orders' },
   { label: 'Мислења', href: '/admin/reviews' },
   { label: 'Наши работи', href: '/admin/works' },

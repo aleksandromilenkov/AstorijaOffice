@@ -53,6 +53,9 @@ export default function AdminPage() {
               <Button component={Link} href="/admin/products" variant="contained" fullWidth>
                 Управувај продукти
               </Button>
+              <Button component={Link} href="/admin/promocii" variant="contained" fullWidth>
+                Управувај промоции
+              </Button>
               <Button component={Link} href="/admin/orders" variant="contained" fullWidth>
                 Управувај нарачки
               </Button>

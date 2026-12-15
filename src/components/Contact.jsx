@@ -13,6 +13,7 @@ import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
 import { contact } from '@/content'
 import { ViberIcon } from '@/components/ace/ViberIcon'
+import SocialLinks from '@/components/SocialLinks'
 
 // EmailJS config — must be defined in `.env.local`.
 // We support both the Vite-style `VITE_EMAILJS_*` keys already in the
@@ -305,6 +306,18 @@ export default function Contact() {
                   ) : null}
                 </Box>
               ))}
+              <Box
+                sx={{
+                  mt: 1,
+                  opacity: visible ? 1 : 0,
+                  transition: 'opacity 0.5s ease 0.6s',
+                }}
+              >
+                <Typography sx={{ mb: 1.25, color: 'rgba(255,255,255,0.7)', fontSize: '0.88rem' }}>
+                  Најдете не и на социјалните мрежи:
+                </Typography>
+                <SocialLinks />
+              </Box>
             </Box>
           </Grid>
 

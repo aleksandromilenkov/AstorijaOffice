@@ -11,6 +11,7 @@ import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined'
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined'
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined'
 import Logo from '@/components/brand/Logo'
+import SocialLinks from '@/components/SocialLinks'
 import { company, footer, fullAddress } from '@/content'
 import { FOOTER_CATEGORIES } from '@/data/categoryPages'
 import { categoryPath } from '@/lib/seo'
@@ -152,6 +153,10 @@ export default function Footer() {
                 Пишете на Viber
               </Box>
             </Box>
+            <Typography sx={{ mt: 3, mb: 1.25, color: 'rgba(255,255,255,0.72)', fontSize: '0.85rem', fontWeight: 600 }}>
+              Следете не за нови работи и промоции:
+            </Typography>
+            <SocialLinks compact />
           </Box>
 
           {/* Shop */}

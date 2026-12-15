@@ -31,7 +31,7 @@ import TermsHint from './TermsHint'
 import OrderAttachments from './OrderAttachments'
 import { uploadOrderFiles } from '@/lib/orderFiles'
 import PriceTag from '@/components/promo/PriceTag'
-import { deliveryFee, effectivePrice, variantPrice } from '@/lib/pricing'
+import { deliveryFee, effectivePrice, variantPrice, FREE_DELIVERY_FROM } from '@/lib/pricing'
 
 export default function CartBody() {
   const { items, count, subtotal, hydrated, updateQty, removeItem, clear, replaceItems } = useCart()
@@ -354,7 +354,8 @@ export default function CartBody() {
           </Stack>
           {delivery.short.map((g) => (
             <Typography key={g.label} variant="caption" sx={{ color: 'success.dark', fontWeight: 600 }}>
-              Додадете уште {g.missing} {g.label} за бесплатна достава.
+              Бесплатна достава: додадете уште {g.missing} {g.label} или производи за уште{' '}
+              {formatPrice(delivery.missingAmount)} (нарачка од {formatPrice(FREE_DELIVERY_FROM)}).
             </Typography>
           ))}
           <Divider sx={{ my: 0.5 }} />

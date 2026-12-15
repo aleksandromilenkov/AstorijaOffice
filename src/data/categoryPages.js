@@ -11,6 +11,11 @@
  * products themselves, so a new product never makes this text wrong.
  */
 import { company } from '@/content'
+import { FREE_DELIVERY_FROM } from '@/lib/pricing'
+import { formatPrice } from '@/lib/formatPrice'
+
+// "2 000 ден." — orders from this amount always ship free (lib/pricing.js)
+const FREE_FROM_TEXT = formatPrice(FREE_DELIVERY_FROM)
 
 /**
  * "We print to order" message (shop page, empty search results, form
@@ -171,9 +176,9 @@ export function deliveryRules(products) {
   return [...byGroup.values()].sort((a, b) => a.free_from - b.free_from)
 }
 
-/** "бесплатна од 10 календари, за помалку 150 ден." (ends with a period) */
+/** "бесплатна од 10 календари или за нарачка од 2 000 ден., инаку 150 ден." (ends with a period) */
 export function ruleText(rule) {
-  return `бесплатна од ${rule.free_from} ${rule.label}, за помалку ${rule.fee} ден.`
+  return `бесплатна од ${rule.free_from} ${rule.label} или за нарачка од ${FREE_FROM_TEXT}, инаку ${rule.fee} ден.`
 }
 
 /** Short reasons to order — all facts from the site. */
@@ -184,7 +189,7 @@ export function ruleText(rule) {
  */
 export function categoryBenefits(rules = [], allRuled = false) {
   let delivery = 'Бесплатна достава низ цела Македонија'
-  if (rules.length === 1 && allRuled) delivery = `Бесплатна достава од ${rules[0].free_from} ${rules[0].label}`
+  if (rules.length === 1 && allRuled) delivery = `Бесплатна достава од ${rules[0].free_from} ${rules[0].label} или од ${FREE_FROM_TEXT}`
   else if (rules.length && allRuled) delivery = 'Бесплатна достава при поголеми количини'
   else if (rules.length) delivery = 'Бесплатна достава за повеќето производи'
   return [

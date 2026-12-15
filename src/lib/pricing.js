@@ -43,10 +43,19 @@ export function variantUnits(label) {
  * with several groups below their minimum, the highest fee (one delivery).
  * Cart lines carry the rule as `delivery` (set when the cart syncs prices).
  *
- * Returns { fee, short: [{ label, missing, fee }] } — `short` lists groups
- * still below their minimum, for the "add N more for free delivery" hint.
+ * An order whose products come to FREE_DELIVERY_FROM or more always ships
+ * free, whatever the groups (migration 20261215100000).
+ *
+ * Returns { fee, short: [{ label, missing, fee }], missingAmount } — `short`
+ * lists groups still below their minimum, `missingAmount` the denars still
+ * needed for free delivery by order value (both for the cart's hint).
  */
+export const FREE_DELIVERY_FROM = 2000
+
 export function deliveryFee(items) {
+  const subtotal = (items ?? []).reduce((sum, it) => sum + (it?.price ?? 0) * (it?.qty ?? 1), 0)
+  if (subtotal >= FREE_DELIVERY_FROM) return { fee: 0, short: [], missingAmount: 0 }
+
   const groups = new Map()
   for (const it of items ?? []) {
     const rule = it?.delivery
@@ -65,7 +74,7 @@ export function deliveryFee(items) {
       short.push({ label: rule.label ?? 'парчиња', missing: rule.free_from - units, fee: rule.fee })
     }
   }
-  return { fee, short }
+  return { fee, short, missingAmount: fee > 0 ? FREE_DELIVERY_FROM - subtotal : 0 }
 }
 
 /** Sorted options of a product row that embedded `product_variants(...)`. */

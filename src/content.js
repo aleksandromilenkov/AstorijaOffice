@@ -30,6 +30,14 @@ export const company = {
   viber: '+38970210128',
   email: 'astorijanova@yahoo.com',
   hours: { days: 'Понеделник – Сабота', time: '08:00–15:00 и 19:00–22:00', closed: 'Недела' },
+  // Shop pin on Google Maps (from the Business Profile), for search engines.
+  geo: { lat: 41.8653097, lng: 21.9432036 },
+  // Public profiles of the shop; tells Google these all belong to one business.
+  profiles: {
+    googleMaps: 'https://www.google.com/maps?cid=11047781422802559148',
+    facebook: 'https://www.facebook.com/knizarnicaastorija/',
+    instagram: 'https://www.instagram.com/astorija.print/',
+  },
 }
 export const yearsOfExperience = new Date().getFullYear() - company.founded
 export const fullAddress = `${company.address}, ${company.postalCode} ${company.city}`

@@ -64,6 +64,9 @@ export function businessJsonLd() {
       postalCode: company.postalCode,
       addressCountry: 'MK',
     },
+    geo: { '@type': 'GeoCoordinates', latitude: company.geo.lat, longitude: company.geo.lng },
+    hasMap: company.profiles.googleMaps,
+    sameAs: Object.values(company.profiles),
     areaServed: { '@type': 'Country', name: 'North Macedonia' },
     openingHoursSpecification: [
       {

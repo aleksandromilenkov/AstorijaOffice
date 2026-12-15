@@ -2,6 +2,7 @@ import { Suspense, cache } from 'react'
 import { permanentRedirect } from 'next/navigation'
 import { latinSlug } from '@/lib/transliterate'
 import ProdavnicaClient from '@/components/store/ProdavnicaClient'
+import ShopSkeleton from '@/components/store/ShopSkeleton'
 import { createPublicClient } from '@/lib/supabase/public'
 import { SITE_NAME, withLatin, categoryPath, DEFAULT_OG_IMAGE } from '@/lib/seo'
 
@@ -100,7 +101,7 @@ export default async function ProdavnicaPage({ searchParams }) {
   }
 
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ShopSkeleton />}>
       {/* key: a new ?q= / ?cat= (e.g. from the header search while already
           on this page) remounts the view with the new filter. */}
       <ProdavnicaClient

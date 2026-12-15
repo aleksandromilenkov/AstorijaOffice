@@ -4,13 +4,29 @@
  * Every category in the database gets a page automatically; the ones listed
  * here get their own heading and introduction, the rest use the general
  * office-supplies text at the bottom. `print: true` adds the "Печатење по
- * ваш дизајн" block and question.
+ * ваш дизајн" block and question; `custom` replaces that block's title and text.
  *
  * Only facts that are already on the site go here (delivery, payment,
  * printing with your own design). Materials, sizes and prices come from the
  * products themselves, so a new product never makes this text wrong.
  */
 import { company } from '@/content'
+
+/**
+ * "We print to order" message (shop page, empty search results, form
+ * categories): anything printed on paper that isn't in the shop — the
+ * customer sends a sample or describes it, and we agree on the price.
+ */
+export const CUSTOM_PRINT = {
+  title: 'Печатиме и по нарачка',
+  text: 'Ви треба нешто што го нема во продавницата — испратници, CMR, фактури, налози, блокови или образец со вашето лого? Пратете ни пример (слика или PDF) или опишете што ви треба и ќе се договориме за цената и рокот.',
+}
+
+// The same message on the form categories, instead of "your design".
+const FORMS_PRINT = {
+  title: 'Ви треба образец што го немаме?',
+  text: 'Печатиме и обрасци по нарачка — испратници, CMR, налози, блокови, обрасци со вашето лого или по ваш пример. Пратете ни слика или PDF од образецот, или опишете што ви треба, и ќе се договориме за цената и рокот.',
+}
 
 export const CATEGORY_PAGES = {
   vizitki: {
@@ -84,6 +100,7 @@ export const CATEGORY_PAGES = {
   'medicinski-obrasci': {
     h1: 'Медицински обрасци',
     print: true,
+    custom: FORMS_PRINT,
     intro: [
       'Обрасци за ординации, амбуланти, здравствени домови и аптеки, подготвени за секојдневна работа. Нарачајте ги онлајн и добијте ги со бесплатна достава.',
     ],
@@ -91,6 +108,7 @@ export const CATEGORY_PAGES = {
   'komercijalni-obrasci': {
     h1: 'Комерцијални обрасци',
     print: true,
+    custom: FORMS_PRINT,
     intro: [
       'Фактури, испратници, сметки, налози и другите обрасци што секоја фирма ги користи секој ден — за фирми, занаетчии и сметководители.',
     ],
@@ -98,6 +116,7 @@ export const CATEGORY_PAGES = {
   'rabotni-knigi': {
     h1: 'Работни книги',
     print: true,
+    custom: FORMS_PRINT,
     intro: [
       'Работни книги и книги за евиденција што ги водат фирмите и институциите. Нарачајте онлајн, со бесплатна достава низ цела Македонија.',
     ],
@@ -105,11 +124,13 @@ export const CATEGORY_PAGES = {
   'obrasci-za-transport': {
     h1: 'Обрасци за транспорт',
     print: true,
+    custom: FORMS_PRINT,
     intro: ['Обрасци за превозници, шпедиции и фирми што испраќаат стока.'],
   },
   'pecateni-obrasci': {
     h1: 'Печатени обрасци',
     print: true,
+    custom: FORMS_PRINT,
     intro: ['Печатени обрасци за фирми и институции, подготвени за употреба.'],
   },
   'fiskalni-rolni': {

@@ -21,6 +21,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { sortOptions, STORE_PAGE_SIZE } from '@/data/categories'
 import { createClient } from '@/lib/supabase/client'
 import ProductCard from './ProductCard'
+import CustomPrintCTA from './CustomPrintCTA'
 import { matchesSearch } from '@/lib/transliterate'
 import { toCardProduct } from '@/lib/productCards'
 
@@ -393,6 +394,9 @@ export default function ProdavnicaClient({
         <Box sx={{ display: { xs: 'none', md: 'block' } }}>{sidebar}</Box>
 
         <Box>
+          {/* "We also print to order" — above the grid so it's seen before scrolling */}
+          {filtered.length > 0 ? <CustomPrintCTA variant="compact" sx={{ mb: 3 }} /> : null}
+
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             {filtered.length === 0
               ? 'Нема резултати'
@@ -415,7 +419,7 @@ export default function ProdavnicaClient({
                 Нема производи за овој филтер
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Пробајте поинаква категорија или пребарување.
+                Пробајте поинаква категорија или пребарување — или побарајте го од нас, подолу.
               </Typography>
               <Button
                 variant="contained"
@@ -425,6 +429,11 @@ export default function ProdavnicaClient({
                 Прикажи сè
               </Button>
             </Box>
+          ) : null}
+
+          {/* Nothing found (e.g. someone searched "CMR"): offer to print it */}
+          {filtered.length === 0 ? (
+            <CustomPrintCTA sx={{ mt: 3 }} />
           ) : (
             <Box
               sx={{

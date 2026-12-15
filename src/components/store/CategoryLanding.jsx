@@ -12,13 +12,10 @@ import AccordionDetails from '@mui/material/AccordionDetails'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
-import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded'
-import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded'
 import ProductCard from './ProductCard'
 import WorksGrid from '@/components/works/WorksGrid'
-import { ViberIcon } from '@/components/ace/ViberIcon'
+import CustomPrintCTA from './CustomPrintCTA'
 import { categoryPath } from '@/lib/seo'
-import { company } from '@/content'
 
 /**
  * Category landing page (/vizitki, /nalepnici …): heading and introduction,
@@ -142,59 +139,19 @@ export default function CategoryLanding({ category, page, benefits, faq, product
 
       {/* Custom printing */}
       {page.print || products.length === 0 ? (
-        <Box
-          sx={{
-            mt: { xs: 5, md: 7 },
-            p: { xs: 3, md: 4 },
-            borderRadius: 4,
-            color: '#fff',
-            backgroundImage: 'linear-gradient(135deg, #1d2024, #2b3036)',
-            display: 'grid',
-            gap: 2,
-            gridTemplateColumns: { xs: '1fr', md: '1.4fr 1fr' },
-            alignItems: 'center',
-          }}
-        >
-          <Box>
-            <Typography variant="h5" component="h2" sx={{ fontWeight: 800 }}>
-              {page.print ? 'Печатење по ваш дизајн' : 'Не го најдовте тоа што го барате?'}
-            </Typography>
-            <Typography sx={{ mt: 1, opacity: 0.85, lineHeight: 1.6 }}>
-              {page.print
-                ? 'Ви треба друга количина, формат или ваш текст, лого или дизајн? Пратете ни го дизајнот или опишете што ви треба и ќе ви направиме понуда.'
-                : 'Јавете ни се или пишете ни — ќе ви кажеме дали можеме да го набавиме или отпечатиме.'}
-            </Typography>
-          </Box>
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, justifyContent: { md: 'flex-end' } }}>
-            <Button
-              component="a"
-              href={company.phones[0].href}
-              startIcon={<PhoneRoundedIcon />}
-              variant="contained"
-              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 999, bgcolor: '#1f9d55', '&:hover': { bgcolor: '#1a8a4a' } }}
-            >
-              {company.phones[0].text}
-            </Button>
-            <Button
-              component="a"
-              href={`viber://chat?number=${encodeURIComponent(company.viber)}`}
-              startIcon={<ViberIcon size={18} />}
-              variant="contained"
-              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 999, bgcolor: '#7360f2', '&:hover': { bgcolor: '#6350e0' } }}
-            >
-              Viber
-            </Button>
-            <Button
-              component="a"
-              href={`mailto:${company.email}`}
-              startIcon={<MailOutlineRoundedIcon />}
-              variant="outlined"
-              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 999, color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}
-            >
-              Е-пошта
-            </Button>
-          </Stack>
-        </Box>
+        <CustomPrintCTA
+          sx={{ mt: { xs: 5, md: 7 } }}
+          {...(page.custom ??
+            (page.print
+              ? {
+                  title: 'Печатење по ваш дизајн',
+                  text: 'Ви треба друга количина, формат или ваш текст, лого или дизајн? Пратете ни го дизајнот или опишете што ви треба и ќе ви направиме понуда.',
+                }
+              : {
+                  title: 'Не го најдовте тоа што го барате?',
+                  text: 'Јавете ни се или пишете ни — ќе ви кажеме дали можеме да го набавиме или отпечатиме.',
+                }))}
+        />
       ) : null}
 
       {/* Questions and answers */}

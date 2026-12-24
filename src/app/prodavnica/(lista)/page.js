@@ -4,10 +4,10 @@ import { latinSlug } from '@/lib/transliterate'
 import ProdavnicaClient from '@/components/store/ProdavnicaClient'
 import ShopSkeleton from '@/components/store/ShopSkeleton'
 import { createPublicClient } from '@/lib/supabase/public'
-import { SITE_NAME, withLatin, categoryPath, DEFAULT_OG_IMAGE } from '@/lib/seo'
+import { SITE_NAME, withLatin, pageTitle, categoryPath, DEFAULT_OG_IMAGE } from '@/lib/seo'
 
 const SHOP_DESCRIPTION =
-  'Купете онлајн од печатница Асторија: визитки, флаери, обрасци, фактури, работни книги, медицински обрасци, фискални ролни, маички, чаши и постери. Бесплатна достава низ цела Македонија. Online prodavnica — vizitki, obrasci, fakturi.'
+  'Онлајн продавница на печатница Асторија: визитки, флаери, обрасци, работни книги, маички, чаши и постери. Бесплатна достава низ цела Македонија.'
 
 // Products and categories are loaded on the server, so the shop's HTML already
 // lists every product with a link — that is what Google reads and follows.
@@ -42,7 +42,7 @@ export async function generateMetadata({ searchParams }) {
     }
     if (category) {
       const path = categoryPath(category.slug)
-      const title = `${withLatin(category.name)} — ${SITE_NAME}`
+      const title = pageTitle(category.name)
       const description = `${withLatin(category.name)} од печатница Асторија — нарачајте онлајн, бесплатна достава и плаќање при достава низ цела Македонија.`
       return {
         title,

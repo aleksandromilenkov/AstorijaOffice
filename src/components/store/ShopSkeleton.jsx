@@ -25,7 +25,8 @@ export default function ShopSkeleton() {
         <Typography variant="overline" sx={{ fontWeight: 800, letterSpacing: '0.18em', color: 'primary.main' }}>
           Асторија · Продавница
         </Typography>
-        <Typography variant="h3" component="h1" sx={{ fontWeight: 800, fontSize: { xs: '2rem', md: '2.6rem' } }}>
+        {/* Not an h1: the real page streams in with its own, and Google would see both */}
+        <Typography variant="h3" component="p" sx={{ fontWeight: 800, fontSize: { xs: '2rem', md: '2.6rem' } }}>
           Продавница
         </Typography>
         <Skeleton variant="text" sx={{ maxWidth: 620, fontSize: '1rem' }} />

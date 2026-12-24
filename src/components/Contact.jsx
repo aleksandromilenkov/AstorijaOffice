@@ -208,6 +208,7 @@ export default function Contact() {
             {contact.overline}
           </Typography>
           <Typography
+            component="h1"
             sx={{
               fontSize: { xs: '2rem', md: '2.8rem' },
               fontWeight: 800,

@@ -1,5 +1,6 @@
 import { company, fullAddress } from '@/content'
 import { latinName } from '@/lib/transliterate'
+import { FREE_DELIVERY_FROM } from '@/lib/pricing'
 
 // Absolute base for canonical, sitemap and structured-data URLs.
 // NEXT_PUBLIC_SITE_ORIGIN wins (set it to the real domain, e.g. https://astorija.mk);
@@ -27,6 +28,19 @@ const hasCyrillic = (text = '') => /[Ѐ-ӿ]/.test(text)
 /** "Фактура А5 (Faktura A5)" when the name is Cyrillic, else the name as is. */
 export function withLatin(text = '') {
   return hasCyrillic(text) ? `${text} (${latinName(text)})` : text
+}
+
+// About what Google shows before it cuts the text off
+const TITLE_MAX = 65
+export const META_DESCRIPTION_MAX = 160
+
+/**
+ * Page <title>: "Фактура А5 (Faktura A5) — Асторија". Long names drop the shop
+ * name first, then the Latin spelling, so the end isn't cut off in Google.
+ */
+export function pageTitle(name = '') {
+  const options = [`${withLatin(name)} — ${SITE_NAME}`, withLatin(name), `${name} — ${SITE_NAME}`]
+  return options.find((title) => title.length <= TITLE_MAX) ?? name
 }
 
 /** Safe JSON for a <script type="application/ld+json"> (see Next's JSON-LD guide). */
@@ -110,6 +124,7 @@ export function productJsonLd(product, { price, categoryName } = {}) {
     (u) => typeof u === 'string' && u.startsWith('https://'),
   )
   const url = absoluteUrl(productPath(product.slug))
+  const finalPrice = price ?? product.price
   // Approved customer reviews (product.reviews) → star rating in Google results
   const reviews = (product.reviews ?? []).filter((r) => r.rating)
   const ratingData = reviews.length
@@ -150,13 +165,13 @@ export function productJsonLd(product, { price, categoryName } = {}) {
       '@type': 'Offer',
       url,
       priceCurrency: 'MKD',
-      price: String(price ?? product.price),
+      price: String(finalPrice),
       availability: product.in_stock === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@id': businessId },
       shippingDetails: {
         '@type': 'OfferShippingDetails',
-        shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'MKD' },
+        shippingRate: { '@type': 'MonetaryAmount', value: String(singleDeliveryFee(product, finalPrice)), currency: 'MKD' },
         shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'MK' },
       },
     },
@@ -176,18 +191,43 @@ export function breadcrumbJsonLd(items) {
   }
 }
 
-/**
- * Meta description for a product: the product's own text when it has one,
- * otherwise built from its specs. Always mentions the Latin spelling, delivery
- * and the shop, so it reads well in Google results.
- */
-export function productDescription(product, categoryName) {
+/** Delivery for one of this product: its group's fee (e.g. calendars), else free. */
+function singleDeliveryFee(product, price) {
+  const fee = Number(product.meta?.delivery?.fee) || 0
+  return price >= FREE_DELIVERY_FROM ? 0 : fee
+}
+
+/** The product's own text, otherwise its specs; no name in front, no full stop at the end. */
+function productBody(product) {
   let own = (product.description ?? '').replace(/\s+/g, ' ').trim()
   // Seeded descriptions start with "<title> — ..."; drop that so the name isn't repeated.
   if (own.startsWith(`${product.title} — `)) own = own.slice(product.title.length + 3)
-  const body = (own || (product.specs ?? []).join(', ')).replace(/[.\s]+$/, '')
+  return (own || (product.specs ?? []).join(', ')).replace(/[.\s]+$/, '')
+}
+
+const deliveryText = (product) =>
+  product.meta?.delivery?.fee
+    ? 'Нарачајте онлајн од печатница Асторија.'
+    : 'Нарачајте онлајн, бесплатна достава.'
+
+/** Meta description (Google result): name, the start of the text, delivery — at most META_DESCRIPTION_MAX. */
+export function productMetaDescription(product) {
+  const latin = withLatin(product.title)
+  const name = latin.length <= 70 ? latin : product.title
+  const end = ` ${deliveryText(product)}`
+  const body = productBody(product)
+  const room = META_DESCRIPTION_MAX - name.length - end.length - 4 // " — " and the full stop
+  if (!body || room < 20) return `${name}.${end}`
+  if (body.length <= room) return `${name} — ${body}.${end}`
+  const cut = body.slice(0, room).replace(/\s+\S*$/, '').replace(/[\s,.;:(–—-]+$/, '')
+  return `${name} — ${cut}…${end}`
+}
+
+/** Full description for the structured data. */
+export function productDescription(product, categoryName) {
+  const body = productBody(product)
   const cat = categoryName ? ` ${categoryName}.` : ''
-  return `${withLatin(product.title)}${body ? ` — ${body}` : ''}.${cat} Нарачајте онлајн од печатница Асторија — бесплатна достава низ цела Македонија.`.slice(0, 300)
+  return `${withLatin(product.title)}${body ? ` — ${body}` : ''}.${cat} ${deliveryText(product)}`
 }
 
 export { fullAddress }

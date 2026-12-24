@@ -39,15 +39,16 @@ export default function Hero() {
         sx={{
           position: 'absolute',
           inset: 0,
-          animation: 'a-kenburns 14s cubic-bezier(0.16, 1, 0.3, 1) backwards',
-          willChange: 'transform',
+          // desktop only: on phones the slow zoom delays the photo and costs battery
+          animation: { xs: 'none', md: 'a-kenburns 14s cubic-bezier(0.16, 1, 0.3, 1) backwards' },
         }}
       >
         <Image
           src="/img/hero-img.jpg"
           alt=""
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
           sizes="100vw"
           style={{ objectFit: 'cover', objectPosition: '70% center' }}
         />
@@ -150,7 +151,8 @@ export default function Hero() {
                       WebkitBackgroundClip: 'text',
                       backgroundClip: 'text',
                       color: 'transparent',
-                      animation: 'a-gradient-pan 6s linear 1.2s infinite',
+                      // repaints on every frame, so not on phones
+                      animation: { xs: 'none', md: 'a-gradient-pan 6s linear 1.2s infinite' },
                     }}
                   >
                     {hero.titleAccent}

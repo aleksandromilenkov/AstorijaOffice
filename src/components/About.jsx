@@ -138,6 +138,7 @@ export default function About() {
             {about.overline}
           </Typography>
           <Typography
+            component="h1"
             sx={{
               fontSize: { xs: '2rem', md: '2.8rem' },
               fontWeight: 800,

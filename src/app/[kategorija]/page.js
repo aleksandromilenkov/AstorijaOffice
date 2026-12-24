@@ -8,6 +8,8 @@ import { categoryPage, categoryFaq, categoryBenefits, deliveryRules } from '@/da
 import {
   SITE_NAME,
   withLatin,
+  pageTitle,
+  META_DESCRIPTION_MAX,
   latinName,
   absoluteUrl,
   productPath,
@@ -90,14 +92,18 @@ function describe(category, page, products) {
   const from = inStock.length ? Math.min(...inStock.map((p) => p.price)) : null
   const latin = latinName(category.name)
   const rules = deliveryRules(products)
+  const intro = (name) => `${name} од печатница Асторија, Свети Николе.`
+  const withLatinName = latin && latin !== category.name ? `${page.h1} (${latin.toLowerCase()})` : page.h1
   const parts = [
-    `${page.h1}${latin && latin !== category.name ? ` (${latin.toLowerCase()})` : ''} од печатница Асторија, Свети Николе.`,
+    intro(withLatinName),
     from != null ? `Цени од ${from} ден.` : '',
     rules.length
       ? 'Бесплатна достава при поголеми количини и плаќање при достава.'
       : 'Бесплатна достава низ цела Македонија и плаќање при достава.',
   ]
-  return parts.filter(Boolean).join(' ')
+  const text = parts.filter(Boolean).join(' ')
+  // Long names: leave out the Latin spelling (it is in the title) so Google doesn't cut the end
+  return text.length > META_DESCRIPTION_MAX ? text.replace(intro(withLatinName), intro(page.h1)) : text
 }
 
 export async function generateMetadata({ params }) {
@@ -112,7 +118,7 @@ export async function generateMetadata({ params }) {
 
   const { category, products } = data
   const page = categoryPage(category.slug, category.name)
-  const title = `${withLatin(page.h1)} — ${SITE_NAME}`
+  const title = pageTitle(page.h1)
   const description = describe(category, page, products)
   const path = categoryPath(category.slug)
 

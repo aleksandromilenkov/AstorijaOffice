@@ -5,7 +5,14 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { featured } from '@/content'
 
-const LOGOS = ['bim.png', 'lion.png', 'moda.png', 'dime.png', 'sitkarski.png']
+// Real pixel sizes, so the browser reserves the right space before they load
+const LOGOS = [
+  { file: 'bim.png', width: 382, height: 132 },
+  { file: 'lion.png', width: 250, height: 254 },
+  { file: 'moda.png', width: 305, height: 165 },
+  { file: 'dime.png', width: 275, height: 183 },
+  { file: 'sitkarski.png', width: 225, height: 225 },
+]
 const BASE = '/img/featured-in-images/'
 const TRACK = [...LOGOS, ...LOGOS, ...LOGOS, ...LOGOS]
 
@@ -89,8 +96,10 @@ export default function FeaturedIn() {
               <Box
                 key={i}
                 component="img"
-                src={`${BASE}${f}`}
-                alt={f.replace('.png', '')}
+                src={`${BASE}${f.file}`}
+                width={f.width}
+                height={f.height}
+                alt={f.file.replace('.png', '')}
                 sx={{
                   height: { xs: 36, md: 48 },
                   width: 'auto',

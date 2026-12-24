@@ -9,7 +9,8 @@ import { PRODUCT_CARD_COLUMNS, toCardProduct } from '@/lib/productCards'
 import {
   SITE_NAME,
   withLatin,
-  productDescription,
+  pageTitle,
+  productMetaDescription,
   productPath,
   categoryPath,
   productJsonLd,
@@ -31,12 +32,12 @@ export async function generateMetadata({ params }) {
   }
 
   const categoryName = product.categories?.name
-  const description = productDescription(product, categoryName)
+  const description = productMetaDescription(product)
   const path = productPath(product.slug)
 
   return {
     // "Фактура А5 (Faktura A5) — Асторија": found whether people search in Cyrillic or Latin
-    title: `${withLatin(product.title)} — ${SITE_NAME}`,
+    title: pageTitle(product.title),
     description,
     alternates: { canonical: path },
     openGraph: {
